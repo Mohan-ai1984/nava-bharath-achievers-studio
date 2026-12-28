@@ -607,6 +607,14 @@ export async function renderPosterToDataUrl(
   const targetW = sizeCfg.width;
   const targetH = sizeCfg.height;
 
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    try {
+      await document.fonts.ready;
+    } catch {
+      // Proceed with fallback fonts if font loading fails offline
+    }
+  }
+
   const canvas = document.createElement('canvas');
   canvas.width = targetW;
   canvas.height = targetH;

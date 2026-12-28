@@ -93,6 +93,11 @@ const FONT_FAMILIES = [
   { label: 'Display Impact', value: 'Impact, Charcoal, sans-serif' },
   { label: 'Trebuchet', value: '"Trebuchet MS", sans-serif' },
   { label: 'Monospace', value: '"Courier New", monospace' },
+  { label: 'Running: Dancing Script', value: '"Dancing Script", "Brush Script MT", cursive' },
+  { label: 'Running: Great Vibes', value: '"Great Vibes", "Segoe Script", cursive' },
+  { label: 'Running: Pacifico', value: '"Pacifico", "Brush Script MT", cursive' },
+  { label: 'Running: Caveat', value: '"Caveat", "Segoe Script", cursive' },
+  { label: 'Running: Brush Script', value: '"Brush Script MT", "Segoe Script", Georgia, serif' },
 ];
 
 const QUICK_TOKENS_ACHIEVEMENT = [
@@ -2475,17 +2480,20 @@ export default function PosterStudioPage({
                           }
                           className="h-7 w-10 cursor-pointer rounded border border-slate-200"
                         />
-                        {selectedElement.backgroundColor && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateElement(selectedElement.id, { backgroundColor: undefined })
-                            }
-                            className="text-[10px] text-slate-500 hover:text-rose-600"
-                          >
-                            Clear
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateElement(selectedElement.id, { backgroundColor: 'transparent' })
+                          }
+                          className={`rounded-md border px-2 py-1 text-[10px] font-semibold transition ${
+                            !selectedElement.backgroundColor ||
+                            selectedElement.backgroundColor === 'transparent'
+                              ? 'border-blue-600 bg-blue-50 text-blue-700'
+                              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                          }`}
+                        >
+                          Transparent
+                        </button>
                       </div>
                     </div>
                     <div>
