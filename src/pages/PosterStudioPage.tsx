@@ -29,12 +29,14 @@ import {
   Lock,
   Palette,
   Plus,
+  Redo2,
   RotateCcw,
   Save,
   Sparkles,
   Star,
   Trash2,
   Trophy,
+  Undo2,
   Unlock,
   Upload,
   X,
@@ -162,9 +164,72 @@ export default function PosterStudioPage({
     selectedStudentId ?? ''
   );
   const [activeLayoutId, setActiveLayoutId] = useState<string>(ACHIEVEMENT_LAYOUTS[0].id);
-  const [layout, setLayout] = useState<StudioPosterLayout>(() =>
+  const [layout, _setLayout] = useState<StudioPosterLayout>(() =>
     cloneLayout(ACHIEVEMENT_LAYOUTS[0].layout)
   );
+  const [undoStack, setUndoStack] = useState<StudioPosterLayout[]>([]);
+  const [redoStack, setRedoStack] = useState<StudioPosterLayout[]>([]);
+  const dragStartLayoutRef = useRef<StudioPosterLayout | null>(null);
+
+  const setLayout = useCallback(
+    (updater: StudioPosterLayout | ((prev: StudioPosterLayout) => StudioPosterLayout)) => {
+      _setLayout((prev) => {
+        const next = typeof updater === 'function' ? updater(prev) : updater;
+        if (next !== prev) {
+          setUndoStack((stack) => [...stack.slice(-29), prev]);
+          setRedoStack([]);
+        }
+        return next;
+      });
+    },
+    []
+  );
+
+  const handleUndo = useCallback(() => {
+    setUndoStack((stack) => {
+      if (stack.length === 0) return stack;
+      const previous = stack[stack.length - 1];
+      _setLayout((current) => {
+        setRedoStack((r) => [...r.slice(-29), current]);
+        return previous;
+      });
+      return stack.slice(0, -1);
+    });
+  }, []);
+
+  const handleRedo = useCallback(() => {
+    setRedoStack((stack) => {
+      if (stack.length === 0) return stack;
+      const next = stack[stack.length - 1];
+      _setLayout((current) => {
+        setUndoStack((u) => [...u.slice(-29), current]);
+        return next;
+      });
+      return stack.slice(0, -1);
+    });
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || target?.isContentEditable) {
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        handleUndo();
+      } else if (
+        (e.ctrlKey || e.metaKey) &&
+        (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))
+      ) {
+        e.preventDefault();
+        handleRedo();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleUndo, handleRedo]);
   const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [leftTab, setLeftTab] = useState<LeftTab>('details');
   const [bgCategoryFilter, setBgCategoryFilter] = useState<BackgroundCategory | 'All'>('All');
@@ -552,7 +617,7 @@ export default function PosterStudioPage({
       const dx = (e.clientX - drag.startClientX) / previewScale;
       const dy = (e.clientY - drag.startClientY) / previewScale;
 
-      setLayout((prev) => ({
+      _setLayout((prev) => ({
         ...prev,
         elements: prev.elements.map((el) => {
           if (el.id !== drag.elementId || el.locked) return el;
@@ -600,6 +665,12 @@ export default function PosterStudioPage({
     };
 
     const handlePointerUp = () => {
+      if (dragStateRef.current && dragStartLayoutRef.current) {
+        const startSnap = dragStartLayoutRef.current;
+        setUndoStack((stack) => [...stack.slice(-29), startSnap]);
+        setRedoStack([]);
+      }
+      dragStartLayoutRef.current = null;
       dragStateRef.current = null;
     };
 
@@ -618,6 +689,8 @@ export default function PosterStudioPage({
   ) => {
     e.stopPropagation();
     setSelectedElementId(el.id);
+    if (el.locked) return;
+    dragStartLayoutRef.current = cloneLayout(layout);
     if (el.locked) return;
     dragStateRef.current = {
       elementId: el.id,
@@ -1183,6 +1256,25 @@ export default function PosterStudioPage({
             >
               <Sparkles className="h-3.5 w-3.5" />
               Badge
+            </button>
+            <button
+              type="button"
+              disabled={undoStack.length === 0}
+              onClick={handleUndo}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              title="Undo (Ctrl+Z)"
+            >
+              <Undo2 className="h-3.5 w-3.5" />
+              Undo
+            </button>
+            <button
+              type="button"
+              disabled={redoStack.length === 0}
+              onClick={handleRedo}
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              title="Redo (Ctrl+Y)"
+            >
+              <Redo2 className="h-3.5 w-3.5" />
             </button>
             <button
               type="button"
@@ -2892,6 +2984,9 @@ function LiveElementContent({
 
   // Text or Badge with autoFitText
   const resolved = resolveTextTokens(el.text, renderContext);
+  if (!resolved.trim()) {
+    return null;
+  }
   const padX = el.type === 'badge' ? 18 : 6;
   const padY = el.type === 'badge' ? 6 : 4;
   const fittedSize = computeFittedFontSize(

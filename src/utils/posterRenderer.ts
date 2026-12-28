@@ -519,6 +519,10 @@ async function renderSingleElement(
     ctx.restore();
   } else if (el.type === 'text' || el.type === 'badge') {
     const resolved = resolveTextTokens(el.text, ctxData);
+    if (!resolved.trim()) {
+      ctx.restore();
+      return;
+    }
     const padX = el.type === 'badge' ? 18 : 6;
     const padY = el.type === 'badge' ? 6 : 4;
     const innerW = Math.max(20, el.width - padX * 2);
