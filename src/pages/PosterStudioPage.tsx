@@ -181,17 +181,25 @@ export default function PosterStudioPage({
     eventDate: string;
     eventType: Achievement['eventType'];
     photos: string[];
+    showName: boolean;
+    showClass: boolean;
+    showTitle: boolean;
+    showEventName: boolean;
   }>(() => ({
-    studentNamesText: 'Aarav Krishnan',
-    classSection: 'Grade 10 - A',
-    title: 'First Place in Inter-School Science Expo',
-    eventName: 'Regional STEM Innovation Fair',
-    categoryName: 'Science and Technology',
-    level: 'District',
-    position: '1st Place • Gold Medal',
+    studentNamesText: '',
+    classSection: '',
+    title: '',
+    eventName: '',
+    categoryName: 'Sports',
+    level: 'School',
+    position: '',
     eventDate: toISODateString(new Date()),
     eventType: 'individual',
     photos: [],
+    showName: true,
+    showClass: true,
+    showTitle: true,
+    showEventName: true,
   }));
 
   const [manualBday, setManualBday] = useState<{
@@ -261,6 +269,10 @@ export default function PosterStudioPage({
         eventDate: ach.eventDate || toISODateString(new Date()),
         eventType: ach.eventType,
         photos: mergedPhotos,
+        showName: true,
+        showClass: true,
+        showTitle: true,
+        showEventName: true,
       });
     },
     []
@@ -322,7 +334,9 @@ export default function PosterStudioPage({
     setActiveAchievementId(initialAchId);
     setActiveStudentId(initialStuId);
 
-    const initialAch = scopedAch.find((a) => a.id === initialAchId);
+    const initialAch = selectedAchievementId
+      ? scopedAch.find((a) => a.id === initialAchId)
+      : undefined;
     if (initialAch) syncSampleAchievement(initialAch, scopedStu);
 
     const initialStu = scopedStu.find((s) => s.id === initialStuId);
@@ -371,18 +385,18 @@ export default function PosterStudioPage({
     return {
       id: sampleAchievement?.id ?? 'manual-ach',
       schoolId: sampleAchievement?.schoolId ?? (currentSchoolId === 'all' ? schools[0]?.id ?? 'default' : currentSchoolId),
-      title: manualAch.title,
+      title: manualAch.showTitle ? manualAch.title : '',
       eventType: names.length > 1 || manualAch.photos.length > 1 ? 'team' : manualAch.eventType,
       categoryId: sampleAchievement?.categoryId ?? 'cat-general',
       categoryName: manualAch.categoryName,
       level: manualAch.level,
       position: manualAch.position,
-      eventName: manualAch.eventName,
+      eventName: manualAch.showEventName ? manualAch.eventName : '',
       eventDate: manualAch.eventDate,
       academicYear: sampleAchievement?.academicYear ?? '2026-27',
       description: sampleAchievement?.description ?? '',
       studentIds: sampleAchievement?.studentIds ?? [],
-      studentNames: names.length > 0 ? names : ['Student Name'],
+      studentNames: manualAch.showName ? names : [],
       photos: manualAch.photos,
       createdAt: '',
       updatedAt: '',
@@ -410,14 +424,34 @@ export default function PosterStudioPage({
   }, [manualBday, sampleStudent, currentSchoolId, schools]);
 
   const activeAchievementStudents: Student[] = useMemo(() => {
-    const [cls, sec] = manualAch.classSection.split(/\s*-\s*/);
+    const classVal = manualAch.showClass ? manualAch.classSection : '';
+    const [cls, sec] = classVal.split(/\s*-\s*/);
     const names = activeAchievement.studentNames;
+    if (names.length === 0 && classVal.trim()) {
+      return [
+        {
+          id: 'manual-ach-stu-0',
+          schoolId: activeAchievement.schoolId,
+          admissionNo: '1',
+          name: '',
+          className: (cls ?? classVal).trim(),
+          section: (sec ?? '').trim(),
+          dob: '',
+          gender: 'Other',
+          parentName: '',
+          phone: '',
+          photoUrl: manualAch.photos[0] ?? undefined,
+          createdAt: '',
+          updatedAt: '',
+        },
+      ];
+    }
     return names.map((name, idx) => ({
       id: `manual-ach-stu-${idx}`,
       schoolId: activeAchievement.schoolId,
       admissionNo: `${idx + 1}`,
       name,
-      className: (cls ?? manualAch.classSection ?? '').trim(),
+      className: (cls ?? classVal).trim(),
       section: (sec ?? '').trim(),
       dob: '',
       gender: 'Other',
@@ -1293,8 +1327,19 @@ export default function PosterStudioPage({
                 </p>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">
-                    Student Name(s) (comma or new line for team)
+                  <label className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                    <span>Name</span>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500">
+                      <input
+                        type="checkbox"
+                        checked={manualAch.showName}
+                        onChange={(e) =>
+                          setManualAch((prev) => ({ ...prev, showName: e.target.checked }))
+                        }
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                      />
+                      Use in design
+                    </span>
                   </label>
                   <textarea
                     rows={2}
@@ -1302,14 +1347,25 @@ export default function PosterStudioPage({
                     onChange={(e) =>
                       setManualAch((prev) => ({ ...prev, studentNamesText: e.target.value }))
                     }
-                    placeholder="e.g. Aarav Krishnan or Team Member 1, Member 2"
+                    placeholder="Enter student name(s)"
                     className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">
-                    Class &amp; Section
+                  <label className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                    <span>Class</span>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500">
+                      <input
+                        type="checkbox"
+                        checked={manualAch.showClass}
+                        onChange={(e) =>
+                          setManualAch((prev) => ({ ...prev, showClass: e.target.checked }))
+                        }
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                      />
+                      Use in design
+                    </span>
                   </label>
                   <input
                     type="text"
@@ -1317,14 +1373,25 @@ export default function PosterStudioPage({
                     onChange={(e) =>
                       setManualAch((prev) => ({ ...prev, classSection: e.target.value }))
                     }
-                    placeholder="e.g. Grade 10 - A"
+                    placeholder="Enter class & section"
                     className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">
-                    Achievement Title
+                  <label className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                    <span>Achievement</span>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500">
+                      <input
+                        type="checkbox"
+                        checked={manualAch.showTitle}
+                        onChange={(e) =>
+                          setManualAch((prev) => ({ ...prev, showTitle: e.target.checked }))
+                        }
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                      />
+                      Use in design
+                    </span>
                   </label>
                   <input
                     type="text"
@@ -1332,13 +1399,25 @@ export default function PosterStudioPage({
                     onChange={(e) =>
                       setManualAch((prev) => ({ ...prev, title: e.target.value }))
                     }
+                    placeholder="e.g. Gold Medal / 1st Place"
                     className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">
-                    Event Name
+                  <label className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                    <span>Event Name</span>
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500">
+                      <input
+                        type="checkbox"
+                        checked={manualAch.showEventName}
+                        onChange={(e) =>
+                          setManualAch((prev) => ({ ...prev, showEventName: e.target.checked }))
+                        }
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                      />
+                      Use in design
+                    </span>
                   </label>
                   <input
                     type="text"
@@ -1346,84 +1425,9 @@ export default function PosterStudioPage({
                     onChange={(e) =>
                       setManualAch((prev) => ({ ...prev, eventName: e.target.value }))
                     }
+                    placeholder="Enter event name"
                     className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
                   />
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="text-[11px] font-semibold text-slate-600">Category</label>
-                    <select
-                      value={manualAch.categoryName}
-                      onChange={(e) =>
-                        setManualAch((prev) => ({ ...prev, categoryName: e.target.value }))
-                      }
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-2 py-1.5 text-xs"
-                    >
-                      {[
-                        'Sports',
-                        'Academics',
-                        'Arts',
-                        'Science and Technology',
-                        'Literary',
-                        'Social Service',
-                        'Others',
-                      ].map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-semibold text-slate-600">Level</label>
-                    <select
-                      value={manualAch.level}
-                      onChange={(e) =>
-                        setManualAch((prev) => ({
-                          ...prev,
-                          level: e.target.value as Achievement['level'],
-                        }))
-                      }
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-2 py-1.5 text-xs"
-                    >
-                      {(['School', 'Zonal', 'District', 'State', 'National', 'International'] as const).map(
-                        (lvl) => (
-                          <option key={lvl} value={lvl}>
-                            {lvl}
-                          </option>
-                        )
-                      )}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="text-[11px] font-semibold text-slate-600">
-                      Position / Medal
-                    </label>
-                    <input
-                      type="text"
-                      value={manualAch.position}
-                      onChange={(e) =>
-                        setManualAch((prev) => ({ ...prev, position: e.target.value }))
-                      }
-                      placeholder="1st Place / Gold"
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-semibold text-slate-600">Date</label>
-                    <input
-                      type="date"
-                      value={manualAch.eventDate}
-                      onChange={(e) =>
-                        setManualAch((prev) => ({ ...prev, eventDate: e.target.value }))
-                      }
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-2 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
-                    />
-                  </div>
                 </div>
 
                 {/* Manual Photo Upload (Single or Multiple) */}

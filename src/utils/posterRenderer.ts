@@ -196,8 +196,8 @@ export function resolveTextTokens(
       : students && students.length > 0
         ? students.map((s) => s.name)
         : student
-          ? [student.name]
-          : ['Student Name'];
+        ? [student.name]
+        : [];
 
   const primaryStudent = student ?? students?.[0] ?? null;
   const studentClassText = primaryStudent
@@ -224,7 +224,7 @@ export function resolveTextTokens(
     studentDob: primaryStudent?.dob ? formatMonthDay(primaryStudent.dob) : '',
     birthdayDateDots,
     upcomingAge: upcomingAge !== null ? `${upcomingAge}` : '',
-    achievementTitle: achievement?.title || 'Outstanding Achievement',
+    achievementTitle: achievement?.title || '',
     eventName: achievement?.eventName || '',
     eventDate: achievement?.eventDate ? formatDisplayDate(achievement.eventDate) : '',
     eventLevel: achievement?.level || '',
