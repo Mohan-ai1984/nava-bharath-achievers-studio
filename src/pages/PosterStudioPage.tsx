@@ -1159,9 +1159,9 @@ export default function PosterStudioPage({
   const activeDefaultPresetId = defaultPresetIds[defaultMetaKey(effectiveSchool.id, mode)];
 
   return (
-    <div className="flex h-[calc(100vh-5rem)] flex-col gap-3">
+    <div className="flex flex-col gap-3 lg:h-[calc(100vh-5rem)]">
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm sm:gap-3 sm:px-4 sm:py-3">
         <div className="flex flex-wrap items-center gap-3">
           {/* Mode Toggle */}
           <div className="inline-flex rounded-xl bg-slate-100 p-1">
@@ -1240,7 +1240,7 @@ export default function PosterStudioPage({
           )}
 
           {/* Add Elements */}
-          <div className="hidden items-center gap-1.5 border-l border-slate-200 pl-3 sm:flex">
+          <div className="flex flex-wrap items-center gap-1.5 sm:border-l sm:border-slate-200 sm:pl-3">
             <button
               type="button"
               onClick={() => addElement('text')}
@@ -1358,9 +1358,9 @@ export default function PosterStudioPage({
       )}
 
       {/* Main 3-Column Studio */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-[300px_1fr_300px]">
+      <div className="grid flex-1 grid-cols-1 gap-3 lg:min-h-0 lg:grid-cols-[300px_1fr_300px]">
         {/* Left Sidebar: Details, Layouts, Background, Presets */}
-        <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="order-2 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm lg:order-1 lg:min-h-0 lg:overflow-hidden">
           <div className="grid grid-cols-4 border-b border-slate-200 bg-slate-50 p-1">
             <button
               type="button"
@@ -2134,7 +2134,7 @@ export default function PosterStudioPage({
         <div
           ref={canvasWrapperRef}
           onClick={() => setSelectedElementId(null)}
-          className="relative flex min-h-[380px] items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100/90 p-4 shadow-inner"
+          className="order-1 relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100/90 p-2.5 shadow-inner sm:min-h-[380px] sm:p-4 lg:order-2"
         >
           <div className="absolute left-3 top-3 z-10 rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-slate-600 shadow-sm backdrop-blur">
             1080 × 1080 Canvas • {Math.round(previewScale * 100)}% • {effectiveSchool.shortName}
@@ -2221,7 +2221,7 @@ export default function PosterStudioPage({
                         transform: el.rotation ? `rotate(${el.rotation}deg)` : undefined,
                         cursor: el.locked ? 'default' : 'move',
                       }}
-                      className={`group absolute ${
+                      className={`group absolute touch-none ${
                         isSelected
                           ? 'ring-4 ring-sky-400 ring-offset-2 ring-offset-transparent'
                           : 'hover:ring-2 hover:ring-sky-300/70'
@@ -2261,7 +2261,7 @@ export default function PosterStudioPage({
         </div>
 
         {/* Right Inspector: Element Properties & Layers */}
-        <div className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="order-3 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm lg:min-h-0 lg:overflow-hidden">
           <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3.5 py-2.5">
             <span className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
               {selectedElement ? (

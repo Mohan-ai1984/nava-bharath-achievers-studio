@@ -466,61 +466,69 @@ function sortSchools(list: School[]): School[] {
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-3">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-6 sm:py-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <img
               src={currentSchool.logoUrl || currentSchool.crestSvg}
               alt={currentSchool.shortName}
-              className="h-10 w-auto max-w-[160px] shrink-0 rounded-lg border border-slate-200 bg-white object-contain px-2 py-1"
+              className="h-8 w-auto max-w-[110px] shrink-0 rounded-lg border border-slate-200 bg-white object-contain px-1.5 py-0.5 sm:h-10 sm:max-w-[160px] sm:px-2 sm:py-1"
             />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="truncate text-sm font-extrabold tracking-tight text-slate-900 sm:text-base">
-                  Nava Bharath Achievers Studio
+                <span className="truncate text-xs font-extrabold tracking-tight text-slate-900 sm:text-base">
+                  Nava Bharath Studio
                 </span>
                 <span
-                  className="hidden rounded-md px-2 py-0.5 text-[11px] font-bold text-white sm:inline-block"
+                  className="rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white sm:px-2 sm:text-[11px]"
                   style={{ backgroundColor: currentSchool.primaryColor }}
                 >
                   {currentSchool.shortName}
                 </span>
               </div>
-              <p className="truncate text-xs font-medium text-slate-500">{currentSchool.name}</p>
+              <p className="hidden truncate text-xs font-medium text-slate-500 sm:block">
+                {currentSchool.name}
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
             <button
               type="button"
               onClick={() => setDemoGuideOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 sm:gap-2 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm"
+              title="Demo & Guide"
             >
               <HelpCircle className="h-4 w-4 text-blue-700" />
-              Demo &amp; Guide
+              <span className="hidden sm:inline">Demo &amp; Guide</span>
+              <span className="sm:hidden">Guide</span>
             </button>
 
             <button
               type="button"
               onClick={() => setBrandingOpen(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 sm:gap-2 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm"
+              title="School Branding"
             >
               <Palette className="h-4 w-4 text-blue-700" />
-              School Branding
+              <span className="hidden sm:inline">School Branding</span>
+              <span className="sm:hidden">Brand</span>
             </button>
 
             <button
               type="button"
               onClick={() => setCurrentSchoolId(null)}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800 sm:gap-2 sm:rounded-xl sm:px-3.5 sm:py-2 sm:text-sm"
+              title="Switch School"
             >
               <ArrowLeftRight className="h-4 w-4" />
-              Switch School
+              <span className="hidden sm:inline">Switch School</span>
+              <span className="sm:hidden">Switch</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1600px] flex-1 p-4 sm:p-6">
+      <main className="mx-auto w-full max-w-[1600px] flex-1 p-2.5 sm:p-6">
         <PosterStudioPage
           currentSchoolId={currentSchoolId}
           currentSchool={currentSchool}
