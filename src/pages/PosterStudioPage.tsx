@@ -2088,7 +2088,15 @@ export default function PosterStudioPage({
 
               {/* Interactive Elements */}
               {[...layout.elements]
-                .filter((el) => el.type !== 'signature' && el.dataKey !== 'principalName')
+                .filter(
+                  (el) =>
+                    el.type !== 'signature' &&
+                    el.dataKey !== 'principalName' &&
+                    el.dataKey !== 'schoolAddress' &&
+                    el.dataKey !== 'schoolFooter' &&
+                    !el.text?.includes('{{schoolAddress}}') &&
+                    !el.text?.includes('{{schoolFooter}}')
+                )
                 .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0))
                 .map((el) => {
                   if (!el.visible) return null;
@@ -2185,7 +2193,15 @@ export default function PosterStudioPage({
                   Click any element on the canvas or select a layer below to move, resize, or restyle.
                 </p>
                 {[...layout.elements]
-                  .filter((el) => el.type !== 'signature' && el.dataKey !== 'principalName')
+                  .filter(
+                    (el) =>
+                      el.type !== 'signature' &&
+                      el.dataKey !== 'principalName' &&
+                      el.dataKey !== 'schoolAddress' &&
+                      el.dataKey !== 'schoolFooter' &&
+                      !el.text?.includes('{{schoolAddress}}') &&
+                      !el.text?.includes('{{schoolFooter}}')
+                  )
                   .sort((a, b) => (b.zIndex ?? 0) - (a.zIndex ?? 0))
                   .map((el) => (
                     <div

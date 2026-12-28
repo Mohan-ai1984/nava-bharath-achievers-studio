@@ -502,27 +502,6 @@ export const ACHIEVEMENT_LAYOUTS: BuiltInLayoutTemplate[] = [
           borderRadius: 22,
           dataKey: 'eventMeta',
         },
-        {
-          id: 'el-address',
-          type: 'text',
-          label: 'School Address',
-          x: 60,
-          y: 972,
-          width: 560,
-          height: 54,
-          rotation: 0,
-          opacity: 0.85,
-          zIndex: 8,
-          locked: false,
-          visible: true,
-          text: '{{schoolAddress}}',
-          fontSize: 17,
-          fontFamily: 'system-ui, sans-serif',
-          fontWeight: 'normal',
-          textAlign: 'left',
-          color: '#cbd5e1',
-          dataKey: 'schoolAddress',
-        },
       ],
     },
   },
@@ -851,27 +830,6 @@ export const ACHIEVEMENT_LAYOUTS: BuiltInLayoutTemplate[] = [
           textAlign: 'left',
           color: '#475569',
           dataKey: 'achievementDescription',
-        },
-        {
-          id: 'el-footer',
-          type: 'text',
-          label: 'School Footer',
-          x: 90,
-          y: 944,
-          width: 560,
-          height: 44,
-          rotation: 0,
-          opacity: 0.85,
-          zIndex: 7,
-          locked: false,
-          visible: true,
-          text: '{{schoolFooter}}',
-          fontSize: 18,
-          fontFamily: 'system-ui, sans-serif',
-          fontWeight: 'medium',
-          textAlign: 'left',
-          color: '#475569',
-          dataKey: 'schoolFooter',
         },
       ],
     },
@@ -1459,27 +1417,6 @@ export const BIRTHDAY_LAYOUTS: BuiltInLayoutTemplate[] = [
           color: '#64748b',
           dataKey: 'studentClass',
         },
-        {
-          id: 'el-address',
-          type: 'text',
-          label: 'School Footer',
-          x: 174,
-          y: 874,
-          width: 480,
-          height: 40,
-          rotation: 0,
-          opacity: 0.85,
-          zIndex: 6,
-          locked: false,
-          visible: true,
-          text: '{{schoolTagline}}',
-          fontSize: 18,
-          fontFamily: 'system-ui, sans-serif',
-          fontWeight: 'medium',
-          textAlign: 'left',
-          color: '#475569',
-          dataKey: 'schoolTagline',
-        },
       ],
     },
   },
@@ -1489,7 +1426,15 @@ export function cloneLayout(layout: StudioPosterLayout): StudioPosterLayout {
   return {
     ...layout,
     elements: layout.elements
-      .filter((el: PosterElement) => el.type !== 'signature' && el.dataKey !== 'principalName')
+      .filter(
+        (el: PosterElement) =>
+          el.type !== 'signature' &&
+          el.dataKey !== 'principalName' &&
+          el.dataKey !== 'schoolAddress' &&
+          el.dataKey !== 'schoolFooter' &&
+          !el.text?.includes('{{schoolAddress}}') &&
+          !el.text?.includes('{{schoolFooter}}')
+      )
       .map((el: PosterElement) => ({ ...el })),
   };
 }

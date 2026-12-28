@@ -215,8 +215,8 @@ export function resolveTextTokens(
     schoolName: school.name || '',
     schoolShortName: school.shortName || '',
     schoolTagline: school.tagline || '',
-    schoolAddress: school.address || '',
-    schoolFooter: school.footerText || '',
+    schoolAddress: '',
+    schoolFooter: '',
     studentName: primaryStudent?.name || studentNamesList[0] || '',
     studentNames: studentNamesList.join(' • '),
     studentClass: studentClassText,
@@ -420,7 +420,16 @@ async function renderSingleElement(
   el: PosterElement,
   ctxData: PosterRenderContext
 ) {
-  if (!el.visible || el.type === 'signature' || el.dataKey === 'principalName') return;
+  if (
+    !el.visible ||
+    el.type === 'signature' ||
+    el.dataKey === 'principalName' ||
+    el.dataKey === 'schoolAddress' ||
+    el.dataKey === 'schoolFooter' ||
+    el.text?.includes('{{schoolAddress}}') ||
+    el.text?.includes('{{schoolFooter}}')
+  )
+    return;
 
   ctx.save();
   ctx.globalAlpha = el.opacity ?? 1;
