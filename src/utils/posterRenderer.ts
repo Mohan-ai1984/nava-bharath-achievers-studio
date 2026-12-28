@@ -365,28 +365,22 @@ export function collectPosterPhotos(
     return element.imageUrl ? [element.imageUrl] : [];
   }
 
-  if (
-    dataKey === 'teamPhotos' ||
-    (achievement && (achievement.eventType === 'team' || achievement.photos.length > 1))
-  ) {
+  if (achievement?.photos?.length) {
+    const eventPhotos = achievement.photos.filter(Boolean);
+    if (eventPhotos.length > 0) {
+      return eventPhotos.slice(0, 6);
+    }
+  }
+
+  if (dataKey === 'teamPhotos' || (achievement && achievement.eventType === 'team')) {
     const studentPhotos = (students ?? [])
       .map((s) => s.photoUrl)
       .filter((u): u is string => Boolean(u));
-    const eventPhotos = (achievement?.photos ?? []).filter(Boolean);
-    if (dataKey === 'teamPhotos' && studentPhotos.length > 1) {
-      return studentPhotos.slice(0, 6);
-    }
-    if (eventPhotos.length > 0) return eventPhotos.slice(0, 6);
     if (studentPhotos.length > 0) return studentPhotos.slice(0, 6);
-  }
-
-  if (dataKey === 'eventPhoto' && achievement?.photos?.length) {
-    return [achievement.photos[0]];
   }
 
   if (student?.photoUrl) return [student.photoUrl];
   if (students?.[0]?.photoUrl) return [students[0].photoUrl];
-  if (achievement?.photos?.[0]) return [achievement.photos[0]];
   if (element.imageUrl) return [element.imageUrl];
   return [];
 }

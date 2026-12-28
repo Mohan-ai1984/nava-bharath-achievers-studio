@@ -1030,7 +1030,7 @@ export default function PosterStudioPage({
   const renderContext = useMemo(
     () => ({
       school: effectiveSchool,
-      student: activeStudent,
+      student: mode === 'birthday' ? activeStudent : null,
       achievement: mode === 'achievement' ? activeAchievement : null,
       students: mode === 'achievement' ? activeAchievementStudents : activeStudent ? [activeStudent] : [],
       posterDate: mode === 'birthday' ? manualBday.posterDate : undefined,
