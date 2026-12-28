@@ -35,7 +35,7 @@ const DEMO_STEPS: DemoStep[] = [
     bullets: [
       'Each school’s official banner logo, tagline, and brand colors load automatically.',
       'You can switch schools anytime using the "Switch School" button in the top bar.',
-      'Need to update a logo or principal signature? Click "School Branding" in the top bar.',
+      'Need to update a school logo or colors? Click "School Branding" in the top bar.',
     ],
     tip: 'Your branding changes are saved automatically in your browser so you only set them once.',
     icon: Building2,

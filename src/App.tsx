@@ -4,19 +4,13 @@ import {
   ChevronRight,
   HelpCircle,
   Palette,
-  RotateCcw,
   Save,
   Sparkles,
   Upload,
   X,
 } from 'lucide-react';
 import DemoGuideModal from './components/DemoGuideModal';
-import {
-  createNeutralCrestSvg,
-  createSignaturePlaceholderSvg,
-  db,
-  ensureSeeded,
-} from './db/database';
+import { createNeutralCrestSvg, db, ensureSeeded } from './db/database';
 import PosterStudioPage from './pages/PosterStudioPage';
 import type { NavRoute, PageProps, School } from './types';
 
@@ -40,13 +34,13 @@ function SchoolBrandingModal({ school, onClose, onSaved }: SchoolBrandingModalPr
   const [shortName, setShortName] = useState(school.shortName);
   const [tagline, setTagline] = useState(school.tagline);
   const [address, setAddress] = useState(school.address);
-  const [principalName, setPrincipalName] = useState(school.principalName);
-  const [principalTitle, setPrincipalTitle] = useState(school.principalTitle);
+  const [phone, setPhone] = useState(school.phone);
+  const [email, setEmail] = useState(school.email);
+  const [website, setWebsite] = useState(school.website || '');
   const [primaryColor, setPrimaryColor] = useState(school.primaryColor);
   const [secondaryColor, setSecondaryColor] = useState(school.secondaryColor);
   const [accentColor, setAccentColor] = useState(school.accentColor);
   const [logoUrl, setLogoUrl] = useState(school.logoUrl || '');
-  const [signatureUrl, setSignatureUrl] = useState(school.signatureUrl);
   const [saving, setSaving] = useState(false);
 
   const handleLogoUpload = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -54,23 +48,6 @@ function SchoolBrandingModal({ school, onClose, onSaved }: SchoolBrandingModalPr
     if (!file) return;
     const dataUrl = await readFileAsDataUrl(file);
     setLogoUrl(dataUrl);
-  };
-
-  const handleSignatureUpload = async (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const dataUrl = await readFileAsDataUrl(file);
-    setSignatureUrl(dataUrl);
-  };
-
-  const handleResetNeutral = () => {
-    setLogoUrl('');
-    setSignatureUrl(
-      createSignaturePlaceholderSvg(
-        `${principalTitle || 'Principal'}, ${shortName || school.shortName}`,
-        primaryColor
-      )
-    );
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -83,8 +60,9 @@ function SchoolBrandingModal({ school, onClose, onSaved }: SchoolBrandingModalPr
         shortName: shortName.trim() || school.shortName,
         tagline: tagline.trim(),
         address: address.trim(),
-        principalName: principalName.trim(),
-        principalTitle: principalTitle.trim() || 'Principal',
+        phone: phone.trim(),
+        email: email.trim(),
+        website: website.trim() || undefined,
         primaryColor,
         secondaryColor,
         accentColor,
@@ -94,12 +72,6 @@ function SchoolBrandingModal({ school, onClose, onSaved }: SchoolBrandingModalPr
           accentColor
         ),
         logoUrl: logoUrl || undefined,
-        signatureUrl:
-          signatureUrl ||
-          createSignaturePlaceholderSvg(
-            `${principalTitle.trim() || 'Principal'}, ${shortName.trim() || school.shortName}`,
-            primaryColor
-          ),
         updatedAt: new Date().toISOString(),
       };
       await db.schools.put(updated);
@@ -123,7 +95,7 @@ function SchoolBrandingModal({ school, onClose, onSaved }: SchoolBrandingModalPr
             <div>
               <h2 className="text-lg font-bold text-slate-900">School Branding</h2>
               <p className="text-xs text-slate-500">
-                Customize logo, signature, colors, and details used on posters.
+                Customize logo, colors, and school details used on posters.
               </p>
             </div>
           </div>
@@ -186,26 +158,31 @@ function SchoolBrandingModal({ school, onClose, onSaved }: SchoolBrandingModalPr
             </div>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Principal Name
-              </label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Phone</label>
               <input
                 type="text"
-                value={principalName}
-                onChange={(e) => setPrincipalName(e.target.value)}
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
-                Principal Title
-              </label>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Email</label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-semibold text-slate-700">Website</label>
               <input
                 type="text"
-                value={principalTitle}
-                onChange={(e) => setPrincipalTitle(e.target.value)}
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
               />
             </div>
@@ -257,69 +234,36 @@ function SchoolBrandingModal({ school, onClose, onSaved }: SchoolBrandingModalPr
             </div>
           </div>
 
-          {/* Logo & Signature Uploads */}
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-700">School Logo / Crest</span>
-                {logoUrl && (
-                  <button
-                    type="button"
-                    onClick={() => setLogoUrl('')}
-                    className="text-xs font-medium text-red-600 hover:underline"
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-              <div className="flex items-center gap-3">
-                <img
-                  src={logoUrl || school.crestSvg}
-                  alt="School logo preview"
-                  className="h-14 w-14 rounded-lg border border-slate-200 bg-white object-contain p-1"
-                />
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                  <Upload className="h-3.5 w-3.5" />
-                  Upload Logo
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleLogoUpload}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-xs font-semibold text-slate-700">Principal Signature</span>
+          {/* Logo Upload */}
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-semibold text-slate-700">School Logo / Crest</span>
+              {logoUrl && (
                 <button
                   type="button"
-                  onClick={handleResetNeutral}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-slate-600 hover:text-slate-900"
+                  onClick={() => setLogoUrl('')}
+                  className="text-xs font-medium text-red-600 hover:underline"
                 >
-                  <RotateCcw className="h-3 w-3" />
-                  Reset
+                  Remove
                 </button>
-              </div>
-              <div className="flex items-center gap-3">
-                <img
-                  src={signatureUrl}
-                  alt="Signature preview"
-                  className="h-14 w-28 rounded-lg border border-slate-200 bg-white object-contain p-1"
+              )}
+            </div>
+            <div className="flex items-center gap-3">
+              <img
+                src={logoUrl || school.crestSvg}
+                alt="School logo preview"
+                className="h-14 w-auto max-w-[200px] rounded-lg border border-slate-200 bg-white object-contain p-1"
+              />
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                <Upload className="h-3.5 w-3.5" />
+                Upload Logo
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleLogoUpload}
+                  className="hidden"
                 />
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                  <Upload className="h-3.5 w-3.5" />
-                  Upload Signature
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleSignatureUpload}
-                    className="hidden"
-                  />
-                </label>
-              </div>
+              </label>
             </div>
           </div>
 

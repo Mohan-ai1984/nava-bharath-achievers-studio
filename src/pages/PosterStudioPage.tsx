@@ -2088,6 +2088,7 @@ export default function PosterStudioPage({
 
               {/* Interactive Elements */}
               {[...layout.elements]
+                .filter((el) => el.type !== 'signature' && el.dataKey !== 'principalName')
                 .sort((a, b) => (a.zIndex ?? 0) - (b.zIndex ?? 0))
                 .map((el) => {
                   if (!el.visible) return null;
@@ -2184,6 +2185,7 @@ export default function PosterStudioPage({
                   Click any element on the canvas or select a layer below to move, resize, or restyle.
                 </p>
                 {[...layout.elements]
+                  .filter((el) => el.type !== 'signature' && el.dataKey !== 'principalName')
                   .sort((a, b) => (b.zIndex ?? 0) - (a.zIndex ?? 0))
                   .map((el) => (
                     <div
@@ -2779,19 +2781,7 @@ function LiveElementContent({
   }
 
   if (el.type === 'signature') {
-    const src = renderContext.school.signatureUrl || el.imageUrl;
-    return (
-      <div style={baseStyle} className="flex items-center justify-center p-1.5">
-        {src && (
-          <img
-            src={src}
-            alt="Signature"
-            draggable={false}
-            className="h-full w-full object-contain"
-          />
-        )}
-      </div>
-    );
+    return null;
   }
 
   if (el.type === 'photo' || el.type === 'image') {

@@ -217,8 +217,6 @@ export function resolveTextTokens(
     schoolTagline: school.tagline || '',
     schoolAddress: school.address || '',
     schoolFooter: school.footerText || '',
-    principalName: school.principalName || '',
-    principalTitle: school.principalTitle || 'Principal',
     studentName: primaryStudent?.name || studentNamesList[0] || '',
     studentNames: studentNamesList.join(' • '),
     studentClass: studentClassText,
@@ -422,7 +420,7 @@ async function renderSingleElement(
   el: PosterElement,
   ctxData: PosterRenderContext
 ) {
-  if (!el.visible) return;
+  if (!el.visible || el.type === 'signature' || el.dataKey === 'principalName') return;
 
   ctx.save();
   ctx.globalAlpha = el.opacity ?? 1;
@@ -465,24 +463,6 @@ async function renderSingleElement(
       drawRoundedRectPath(ctx, el.x, el.y, el.width, el.height, radius);
       ctx.clip();
       drawImageFitted(ctx, img, el.x, el.y, el.width, el.height, el.objectFit ?? 'contain');
-      ctx.restore();
-    }
-  } else if (el.type === 'signature') {
-    const src = ctxData.school.signatureUrl || el.imageUrl;
-    const img = await loadImage(src);
-    if (img) {
-      ctx.save();
-      drawRoundedRectPath(ctx, el.x, el.y, el.width, el.height, radius);
-      ctx.clip();
-      drawImageFitted(
-        ctx,
-        img,
-        el.x + 8,
-        el.y + 4,
-        Math.max(10, el.width - 16),
-        Math.max(10, el.height - 8),
-        el.objectFit ?? 'contain'
-      );
       ctx.restore();
     }
   } else if (el.type === 'photo' || el.type === 'image') {
