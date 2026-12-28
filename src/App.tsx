@@ -301,10 +301,23 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
 
+const SCHOOL_ORDER = ['school-nbns', 'school-nbis', 'school-nbms', 'school-nbrs'];
+
+function sortSchools(list: School[]): School[] {
+  return [...list].sort((a, b) => {
+    const idxA = SCHOOL_ORDER.indexOf(a.id);
+    const idxB = SCHOOL_ORDER.indexOf(b.id);
+    if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+    if (idxA !== -1) return -1;
+    if (idxB !== -1) return 1;
+    return a.name.localeCompare(b.name);
+  });
+}
+
     async function init() {
       try {
         await ensureSeeded();
-        const loadedSchools = await db.schools.toArray();
+        const loadedSchools = sortSchools(await db.schools.toArray());
         if (!cancelled) {
           setSchools(loadedSchools);
           setReady(true);
@@ -321,7 +334,7 @@ export default function App() {
 
     const handleSchoolsUpdated = async () => {
       try {
-        const refreshed = await db.schools.toArray();
+        const refreshed = sortSchools(await db.schools.toArray());
         if (!cancelled) {
           setSchools(refreshed);
         }

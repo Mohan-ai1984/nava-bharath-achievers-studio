@@ -307,6 +307,41 @@ export const BUILT_IN_BACKGROUNDS: BackgroundItem[] = [
   },
 ];
 
+const FOLDER_TO_CATEGORY: Record<string, BackgroundCategory> = {
+  sports: 'Sports',
+  academics: 'Academics',
+  birthday: 'Birthday',
+  general: 'General',
+};
+
+const customAssetBackgrounds = import.meta.glob<string>(
+  '../assets/backgrounds/*/*.{png,jpg,jpeg,webp,svg,PNG,JPG,JPEG,WEBP,SVG}',
+  { eager: true, import: 'default' }
+);
+
+for (const [assetPath, dataUrl] of Object.entries(customAssetBackgrounds)) {
+  const match = assetPath.match(/backgrounds\/([^/]+)\/([^/]+)$/);
+  if (!match) continue;
+  const folder = match[1].toLowerCase();
+  const fileName = match[2];
+  const category = FOLDER_TO_CATEGORY[folder] ?? 'General';
+  const baseName = fileName
+    .replace(/\.[^.]+$/, '')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+
+  BUILT_IN_BACKGROUNDS.push({
+    id: `bg-folder-${folder}-${fileName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    name: baseName,
+    category,
+    tags: [folder, 'custom'],
+    dataUrl,
+    aspectRatio: '1:1',
+    isBuiltIn: true,
+    createdAt: '2026-01-01T00:00:00.000Z',
+  });
+}
+
 export const BACKGROUND_CATEGORIES: BackgroundCategory[] = [
   'Sports',
   'Academics',
