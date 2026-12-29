@@ -436,7 +436,10 @@ async function renderSingleElement(
     ctx.translate(-cx, -cy);
   }
 
-  if (el.shadow) {
+  const isFramelessPhoto =
+    (el.type === 'photo' || el.type === 'image') && Boolean(el.hidePhotoFrame);
+
+  if (el.shadow && !isFramelessPhoto) {
     ctx.shadowColor = 'rgba(15, 23, 42, 0.28)';
     ctx.shadowBlur = 22;
     ctx.shadowOffsetX = 0;
@@ -445,8 +448,8 @@ async function renderSingleElement(
 
   const radius = el.borderRadius ?? 0;
 
-  // Background fill for shape / badge / text-with-bg / signature-with-bg
-  if (el.backgroundColor) {
+  // Background fill for shape / badge / text-with-bg / framed photo
+  if (el.backgroundColor && !isFramelessPhoto) {
     drawRoundedRectPath(ctx, el.x, el.y, el.width, el.height, radius);
     ctx.fillStyle = el.backgroundColor;
     ctx.fill();
@@ -556,10 +559,13 @@ async function renderSingleElement(
           : el.x + el.width / 2;
 
     const totalTextH = fitted.lines.length * fitted.lineHeightPx;
+    const vAlign = el.verticalAlign ?? 'middle';
     const startY =
-      el.type === 'badge'
-        ? el.y + el.height / 2 - totalTextH / 2 + fitted.lineHeightPx / 2
-        : el.y + padY + fitted.lineHeightPx / 2;
+      vAlign === 'top'
+        ? el.y + padY + fitted.lineHeightPx / 2
+        : vAlign === 'bottom'
+          ? el.y + el.height - padY - totalTextH + fitted.lineHeightPx / 2
+          : el.y + el.height / 2 - totalTextH / 2 + fitted.lineHeightPx / 2;
 
     fitted.lines.forEach((line, idx) => {
       ctx.fillText(line, textX, startY + idx * fitted.lineHeightPx);
@@ -567,7 +573,7 @@ async function renderSingleElement(
   }
 
   // Border stroke
-  if (el.borderWidth && el.borderWidth > 0 && el.borderColor) {
+  if (!isFramelessPhoto && el.borderWidth && el.borderWidth > 0 && el.borderColor) {
     drawRoundedRectPath(ctx, el.x, el.y, el.width, el.height, radius);
     ctx.lineWidth = el.borderWidth;
     ctx.strokeStyle = el.borderColor;

@@ -21,6 +21,7 @@ import {
   Eye,
   EyeOff,
   FileImage,
+  FileSpreadsheet,
   FileText,
   FolderOpen,
   Image as ImageIcon,
@@ -63,9 +64,12 @@ import {
   BUILT_IN_BACKGROUNDS,
   POSTER_EXPORT_SIZES,
   cloneLayout,
+  reflowLayoutToSize,
   type PosterExportSize,
   type StudioPosterLayout,
 } from '../utils/posterLayouts';
+import { BatchUploadModal } from '../components/BatchUploadModal';
+import { removePhotoBackground } from '../utils/backgroundRemoval';
 import {
   collectPosterPhotos,
   computeFittedFontSize,
@@ -298,6 +302,9 @@ export default function PosterStudioPage({
   const [isExporting, setIsExporting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [bulkModalOpen, setBulkModalOpen] = useState(false);
+  const [batchModalOpen, setBatchModalOpen] = useState(false);
+  const [bgRemoveProgress, setBgRemoveProgress] = useState<number | null>(null);
+  const [originalPhotosByKey, setOriginalPhotosByKey] = useState<Record<string, string>>({});
   const [bulkSelectedIds, setBulkSelectedIds] = useState<string[]>([]);
   const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null);
 
@@ -305,6 +312,28 @@ export default function PosterStudioPage({
   const canvasWrapperRef = useRef<HTMLDivElement | null>(null);
   const [previewScale, setPreviewScale] = useState(0.5);
   const dragStateRef = useRef<DragState | null>(null);
+  const [photoFramingElementId, setPhotoFramingElementId] = useState<string | null>(null);
+  const [snapGuides, setSnapGuides] = useState<{ x: number | null; y: number | null }>({
+    x: null,
+    y: null,
+  });
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const photoFrameGestureRef = useRef<{
+    elementId: string;
+    mode: 'pan' | 'pinch';
+    startX: number;
+    startY: number;
+    startDist: number;
+    startMidX: number;
+    startMidY: number;
+    origOffsetX: number;
+    origOffsetY: number;
+    origZoom: number;
+    boxW: number;
+    boxH: number;
+    moved: boolean;
+  } | null>(null);
+  const lastTapRef = useRef<{ id: string; time: number } | null>(null);
 
   const showToast = useCallback((msg: string) => {
     setStatusMessage(msg);
@@ -594,41 +623,202 @@ export default function PosterStudioPage({
     const el = canvasWrapperRef.current;
     if (!el) return;
 
+    const stageW = layout.width || 1080;
+    const stageH = layout.height || 1080;
+
     const updateScale = () => {
       const rect = el.getBoundingClientRect();
       const availW = Math.max(240, rect.width - 32);
       const availH = Math.max(240, rect.height - 32);
-      const scale = Math.min(availW / 1080, availH / 1080, 0.72);
-      setPreviewScale(Math.max(0.24, scale));
+      const scale = Math.min(availW / stageW, availH / stageH, 0.72);
+      setPreviewScale(Math.max(0.15, scale));
     };
 
     updateScale();
     const observer = new ResizeObserver(updateScale);
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [layout.width, layout.height]);
 
-  // Drag & Resize pointer handlers
+  // Clear photo framing mode if selection moves away from that element
   useEffect(() => {
+    if (photoFramingElementId && selectedElementId !== photoFramingElementId) {
+      setPhotoFramingElementId(null);
+    }
+  }, [selectedElementId, photoFramingElementId]);
+
+  // Drag, Resize, Snap Guides & Touch Photo Framing pointer handlers
+  useEffect(() => {
+    const clamp = (val: number, min: number, max: number) => Math.min(max, Math.max(min, val));
+
     const handlePointerMove = (e: PointerEvent) => {
+      if (activePointersRef.current.has(e.pointerId)) {
+        activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      const frameG = photoFrameGestureRef.current;
+      if (frameG) {
+        const pointers = Array.from(activePointersRef.current.values());
+        const sensitivity = 100 / Math.max(80, Math.min(frameG.boxW, frameG.boxH) * 0.6);
+
+        if (frameG.mode === 'pinch' && pointers.length >= 2) {
+          const [p1, p2] = pointers;
+          const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+          const midX = (p1.x + p2.x) / 2;
+          const midY = (p1.y + p2.y) / 2;
+          const scaleRatio = dist / Math.max(10, frameG.startDist);
+          const nextZoom = clamp(Number((frameG.origZoom * scaleRatio).toFixed(2)), 1, 3);
+          const midDx = (midX - frameG.startMidX) / previewScale;
+          const midDy = (midY - frameG.startMidY) / previewScale;
+          const nextOffsetX = clamp(
+            Math.round(frameG.origOffsetX - midDx * sensitivity),
+            0,
+            100
+          );
+          const nextOffsetY = clamp(
+            Math.round(frameG.origOffsetY - midDy * sensitivity),
+            0,
+            100
+          );
+          frameG.moved = true;
+
+          _setLayout((prev) => ({
+            ...prev,
+            elements: prev.elements.map((el) =>
+              el.id === frameG.elementId
+                ? {
+                    ...el,
+                    photoZoom: nextZoom,
+                    photoOffsetX: nextOffsetX,
+                    photoOffsetY: nextOffsetY,
+                  }
+                : el
+            ),
+          }));
+          return;
+        }
+
+        if (frameG.mode === 'pan' && pointers.length >= 1) {
+          const dx = (e.clientX - frameG.startX) / previewScale;
+          const dy = (e.clientY - frameG.startY) / previewScale;
+          if (Math.abs(e.clientX - frameG.startX) > 3 || Math.abs(e.clientY - frameG.startY) > 3) {
+            frameG.moved = true;
+          }
+          const nextOffsetX = clamp(
+            Math.round(frameG.origOffsetX - dx * sensitivity),
+            0,
+            100
+          );
+          const nextOffsetY = clamp(
+            Math.round(frameG.origOffsetY - dy * sensitivity),
+            0,
+            100
+          );
+
+          _setLayout((prev) => ({
+            ...prev,
+            elements: prev.elements.map((el) =>
+              el.id === frameG.elementId
+                ? {
+                    ...el,
+                    photoOffsetX: nextOffsetX,
+                    photoOffsetY: nextOffsetY,
+                  }
+                : el
+            ),
+          }));
+          return;
+        }
+      }
+
       const drag = dragStateRef.current;
       if (!drag) return;
 
       const dx = (e.clientX - drag.startClientX) / previewScale;
       const dy = (e.clientY - drag.startClientY) / previewScale;
 
+      if (drag.action === 'move') {
+        const SNAP_THRESHOLD = 10;
+        let nextGuideX: number | null = null;
+        let nextGuideY: number | null = null;
+
+        _setLayout((prev) => {
+          const targetEl = prev.elements.find((el) => el.id === drag.elementId);
+          if (!targetEl || targetEl.locked) return prev;
+
+          const stageW = prev.width || 1080;
+          const stageH = prev.height || 1080;
+          const rawX = Math.round(drag.origX + dx);
+          const rawY = Math.round(drag.origY + dy);
+          const w = targetEl.width;
+          const h = targetEl.height;
+
+          const siblings = prev.elements.filter(
+            (sib) =>
+              sib.id !== drag.elementId &&
+              sib.visible &&
+              sib.type !== 'signature' &&
+              sib.dataKey !== 'principalName' &&
+              sib.dataKey !== 'schoolAddress' &&
+              sib.dataKey !== 'schoolFooter'
+          );
+
+          const xTargets: number[] = [stageW / 2];
+          const yTargets: number[] = [stageH / 2];
+          for (const sib of siblings) {
+            xTargets.push(sib.x, sib.x + sib.width / 2, sib.x + sib.width);
+            yTargets.push(sib.y, sib.y + sib.height / 2, sib.y + sib.height);
+          }
+
+          let snappedX = rawX;
+          let bestDx = SNAP_THRESHOLD + 1;
+          for (const anchorOffset of [0, w / 2, w]) {
+            const anchorVal = rawX + anchorOffset;
+            for (const target of xTargets) {
+              // Canvas center only snaps to element center
+              if (target === stageW / 2 && anchorOffset !== w / 2) continue;
+              const diff = Math.abs(anchorVal - target);
+              if (diff <= SNAP_THRESHOLD && diff < bestDx) {
+                bestDx = diff;
+                snappedX = Math.round(target - anchorOffset);
+                nextGuideX = target;
+              }
+            }
+          }
+
+          let snappedY = rawY;
+          let bestDy = SNAP_THRESHOLD + 1;
+          for (const anchorOffset of [0, h / 2, h]) {
+            const anchorVal = rawY + anchorOffset;
+            for (const target of yTargets) {
+              if (target === stageH / 2 && anchorOffset !== h / 2) continue;
+              const diff = Math.abs(anchorVal - target);
+              if (diff <= SNAP_THRESHOLD && diff < bestDy) {
+                bestDy = diff;
+                snappedY = Math.round(target - anchorOffset);
+                nextGuideY = target;
+              }
+            }
+          }
+
+          return {
+            ...prev,
+            elements: prev.elements.map((el) =>
+              el.id === drag.elementId && !el.locked
+                ? { ...el, x: snappedX, y: snappedY }
+                : el
+            ),
+          };
+        });
+
+        setSnapGuides({ x: nextGuideX, y: nextGuideY });
+        return;
+      }
+
       _setLayout((prev) => ({
         ...prev,
         elements: prev.elements.map((el) => {
           if (el.id !== drag.elementId || el.locked) return el;
-
-          if (drag.action === 'move') {
-            return {
-              ...el,
-              x: Math.round(drag.origX + dx),
-              y: Math.round(drag.origY + dy),
-            };
-          }
 
           let nextX = drag.origX;
           let nextY = drag.origY;
@@ -664,7 +854,44 @@ export default function PosterStudioPage({
       }));
     };
 
-    const handlePointerUp = () => {
+    const handlePointerUp = (e: PointerEvent) => {
+      activePointersRef.current.delete(e.pointerId);
+
+      const frameG = photoFrameGestureRef.current;
+      if (frameG) {
+        if (activePointersRef.current.size === 1) {
+          // Transition smoothly from 2-finger pinch back to 1-finger pan
+          const [rem] = Array.from(activePointersRef.current.values());
+          _setLayout((prev) => {
+            const currentEl = prev.elements.find((el) => el.id === frameG.elementId);
+            if (currentEl) {
+              photoFrameGestureRef.current = {
+                ...frameG,
+                mode: 'pan',
+                startX: rem.x,
+                startY: rem.y,
+                origOffsetX: currentEl.photoOffsetX ?? 50,
+                origOffsetY: currentEl.photoOffsetY ?? 50,
+                origZoom: currentEl.photoZoom ?? 1,
+              };
+            }
+            return prev;
+          });
+          return;
+        }
+
+        if (activePointersRef.current.size === 0) {
+          if (frameG.moved && dragStartLayoutRef.current) {
+            const startSnap = dragStartLayoutRef.current;
+            setUndoStack((stack) => [...stack.slice(-29), startSnap]);
+            setRedoStack([]);
+          }
+          dragStartLayoutRef.current = null;
+          photoFrameGestureRef.current = null;
+        }
+        return;
+      }
+
       if (dragStateRef.current && dragStartLayoutRef.current) {
         const startSnap = dragStartLayoutRef.current;
         setUndoStack((stack) => [...stack.slice(-29), startSnap]);
@@ -672,13 +899,16 @@ export default function PosterStudioPage({
       }
       dragStartLayoutRef.current = null;
       dragStateRef.current = null;
+      setSnapGuides({ x: null, y: null });
     };
 
     window.addEventListener('pointermove', handlePointerMove);
     window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
     };
   }, [previewScale]);
 
@@ -689,9 +919,71 @@ export default function PosterStudioPage({
   ) => {
     e.stopPropagation();
     setSelectedElementId(el.id);
+
+    const isPhotoOrImage = el.type === 'photo' || el.type === 'image';
+
+    // Double-tap detection for touch devices on photo/image elements (move action only)
+    if (action === 'move' && isPhotoOrImage && e.pointerType !== 'mouse') {
+      const now = Date.now();
+      const last = lastTapRef.current;
+      if (last && last.id === el.id && now - last.time < 320) {
+        lastTapRef.current = null;
+        setPhotoFramingElementId((prev) => (prev === el.id ? null : el.id));
+        return;
+      }
+      lastTapRef.current = { id: el.id, time: now };
+    }
+
+    // If photo framing mode is active on this element, start pan/pinch gesture instead of box move
+    if (action === 'move' && isPhotoOrImage && photoFramingElementId === el.id) {
+      activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointersRef.current.size === 1) {
+        dragStartLayoutRef.current = cloneLayout(layout);
+        photoFrameGestureRef.current = {
+          elementId: el.id,
+          mode: 'pan',
+          startX: e.clientX,
+          startY: e.clientY,
+          startDist: 0,
+          startMidX: e.clientX,
+          startMidY: e.clientY,
+          origOffsetX: el.photoOffsetX ?? 50,
+          origOffsetY: el.photoOffsetY ?? 50,
+          origZoom: el.photoZoom ?? 1,
+          boxW: el.width,
+          boxH: el.height,
+          moved: false,
+        };
+      } else if (activePointersRef.current.size >= 2) {
+        const [p1, p2] = Array.from(activePointersRef.current.values());
+        const startDist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        const startMidX = (p1.x + p2.x) / 2;
+        const startMidY = (p1.y + p2.y) / 2;
+        if (!dragStartLayoutRef.current) {
+          dragStartLayoutRef.current = cloneLayout(layout);
+        }
+        photoFrameGestureRef.current = {
+          elementId: el.id,
+          mode: 'pinch',
+          startX: e.clientX,
+          startY: e.clientY,
+          startDist,
+          startMidX,
+          startMidY,
+          origOffsetX: el.photoOffsetX ?? 50,
+          origOffsetY: el.photoOffsetY ?? 50,
+          origZoom: el.photoZoom ?? 1,
+          boxW: el.width,
+          boxH: el.height,
+          moved: false,
+        };
+      }
+      return;
+    }
+
     if (el.locked) return;
     dragStartLayoutRef.current = cloneLayout(layout);
-    if (el.locked) return;
     dragStateRef.current = {
       elementId: el.id,
       action,
@@ -742,14 +1034,16 @@ export default function PosterStudioPage({
   const addElement = (type: 'text' | 'badge') => {
     const id = `el-${type}-${Date.now()}`;
     const maxZ = layout.elements.reduce((m, el) => Math.max(m, el.zIndex ?? 1), 1);
+    const stageW = layout.width || 1080;
+    const stageH = layout.height || 1080;
     const newEl: PosterElement =
       type === 'badge'
         ? {
             id,
             type: 'badge',
             label: 'Custom Badge',
-            x: 340,
-            y: 490,
+            x: Math.round((stageW - 400) / 2),
+            y: Math.round((stageH - 52) / 2),
             width: 400,
             height: 52,
             rotation: 0,
@@ -762,6 +1056,7 @@ export default function PosterStudioPage({
             fontFamily: 'system-ui, sans-serif',
             fontWeight: 'extrabold',
             textAlign: 'center',
+            verticalAlign: 'middle',
             color: '#0f172a',
             backgroundColor: '#fbbf24',
             borderRadius: 26,
@@ -770,8 +1065,8 @@ export default function PosterStudioPage({
             id,
             type: 'text',
             label: 'Custom Text',
-            x: 190,
-            y: 480,
+            x: Math.round((stageW - 700) / 2),
+            y: Math.round((stageH - 70) / 2),
             width: 700,
             height: 70,
             rotation: 0,
@@ -784,6 +1079,7 @@ export default function PosterStudioPage({
             fontFamily: 'system-ui, sans-serif',
             fontWeight: 'bold',
             textAlign: 'center',
+            verticalAlign: 'middle',
             color: '#ffffff',
           };
 
@@ -1173,6 +1469,93 @@ export default function PosterStudioPage({
     [effectiveSchool, activeStudent, activeAchievement, activeAchievementStudents, mode, manualBday.posterDate]
   );
 
+  const getPhotoTarget = useCallback(
+    (el: PosterElement): { key: string; url: string | null } => {
+      if (el.type === 'image') {
+        return { key: `el:${el.id}`, url: el.imageUrl ?? null };
+      }
+      if (mode === 'birthday') {
+        const url = manualBday.photoUrl || collectPosterPhotos(el, renderContext)[0] || null;
+        return { key: 'birthday:photo', url };
+      }
+      const url = manualAch.photos[0] ?? collectPosterPhotos(el, renderContext)[0] ?? null;
+      return { key: 'achievement:0', url };
+    },
+    [mode, manualBday.photoUrl, manualAch.photos, renderContext]
+  );
+
+  const handleRemovePhotoBg = async (el: PosterElement) => {
+    const { key, url } = getPhotoTarget(el);
+    if (!url) {
+      showToast('Upload a photo first to remove its background');
+      return;
+    }
+    if (bgRemoveProgress !== null) return;
+    setBgRemoveProgress(0);
+    try {
+      setOriginalPhotosByKey((prev) => (prev[key] ? prev : { ...prev, [key]: url }));
+      const transparentUrl = await removePhotoBackground(url, (p) => {
+        setBgRemoveProgress(Math.round(Math.min(1, Math.max(0, p)) * 100));
+      });
+      if (el.type === 'image') {
+        updateElement(el.id, { imageUrl: transparentUrl });
+      } else if (mode === 'birthday') {
+        setManualBday((prev) => ({ ...prev, photoUrl: transparentUrl }));
+      } else {
+        setManualAch((prev) => ({
+          ...prev,
+          photos:
+            prev.photos.length > 0
+              ? [transparentUrl, ...prev.photos.slice(1)]
+              : [transparentUrl],
+        }));
+      }
+      showToast('Photo background removed');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Background removal failed');
+    } finally {
+      setBgRemoveProgress(null);
+    }
+  };
+
+  const handleRestoreOriginalPhoto = (el: PosterElement) => {
+    const { key } = getPhotoTarget(el);
+    const orig = originalPhotosByKey[key];
+    if (!orig) return;
+    if (el.type === 'image') {
+      updateElement(el.id, { imageUrl: orig });
+    } else if (mode === 'birthday') {
+      setManualBday((prev) => ({ ...prev, photoUrl: orig }));
+    } else {
+      setManualAch((prev) => ({
+        ...prev,
+        photos: prev.photos.length > 0 ? [orig, ...prev.photos.slice(1)] : [orig],
+      }));
+    }
+    setOriginalPhotosByKey((prev) => {
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+    showToast('Restored original photo');
+  };
+
+  const getPhotoControlProps = (el: PosterElement) => {
+    const target = getPhotoTarget(el);
+    return {
+      isFraming: photoFramingElementId === el.id,
+      onToggleFraming: () => {
+        setSelectedElementId(el.id);
+        setPhotoFramingElementId((prev) => (prev === el.id ? null : el.id));
+      },
+      hasPhoto: Boolean(target.url),
+      hasOriginal: Boolean(originalPhotosByKey[target.key]),
+      bgRemoveProgress,
+      onRemoveBg: () => void handleRemovePhotoBg(el),
+      onRestoreOriginal: () => handleRestoreOriginalPhoto(el),
+    };
+  };
+
   const builtInLayouts = mode === 'birthday' ? BIRTHDAY_LAYOUTS : ACHIEVEMENT_LAYOUTS;
   const visiblePresets = presets.filter((p) =>
     mode === 'birthday'
@@ -1304,7 +1687,10 @@ export default function PosterStudioPage({
               onClick={() => {
                 const tpl =
                   builtInLayouts.find((l) => l.id === activeLayoutId) ?? builtInLayouts[0];
-                setLayout(cloneLayout(tpl.layout));
+                const cloned = cloneLayout(tpl.layout);
+                setLayout(
+                  exportSize === '1080x1080' ? cloned : reflowLayoutToSize(cloned, exportSize)
+                );
                 setSelectedElementId(null);
                 showToast('Layout reset to default');
               }}
@@ -1321,7 +1707,12 @@ export default function PosterStudioPage({
         <div className="flex flex-wrap items-center gap-2">
           <select
             value={exportSize}
-            onChange={(e) => setExportSize(e.target.value as PosterExportSize)}
+            onChange={(e) => {
+              const nextSize = e.target.value as PosterExportSize;
+              setExportSize(nextSize);
+              setLayout((prev) => reflowLayoutToSize(prev, nextSize));
+              showToast(`Resized canvas to ${POSTER_EXPORT_SIZES[nextSize].label}`);
+            }}
             className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none"
             aria-label="Export Size"
           >
@@ -1367,6 +1758,15 @@ export default function PosterStudioPage({
           >
             <Archive className="h-3.5 w-3.5" />
             Bulk ZIP
+          </button>
+          <button
+            type="button"
+            disabled={isExporting}
+            onClick={() => setBatchModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm hover:bg-indigo-100 disabled:opacity-50"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5" />
+            Import Excel / Batch
           </button>
         </div>
       </div>
@@ -1611,6 +2011,7 @@ export default function PosterStudioPage({
                         <PhotoAdjustControls
                           element={photoEl}
                           onChange={(patch) => updateElement(photoEl.id, patch)}
+                          {...getPhotoControlProps(photoEl)}
                         />
                       </div>
                     ) : null;
@@ -1743,6 +2144,7 @@ export default function PosterStudioPage({
                         <PhotoAdjustControls
                           element={photoEl}
                           onChange={(patch) => updateElement(photoEl.id, patch)}
+                          {...getPhotoControlProps(photoEl)}
                         />
                       </div>
                     ) : null;
@@ -2165,21 +2567,34 @@ export default function PosterStudioPage({
             className="relative flex min-h-[300px] flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100/90 p-2.5 shadow-inner sm:min-h-[380px] sm:p-4"
           >
           <div className="absolute left-3 top-3 z-10 rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-slate-600 shadow-sm backdrop-blur">
-            1080 × 1080 Canvas • {Math.round(previewScale * 100)}% • {effectiveSchool.shortName}
+            {layout.width || 1080} × {layout.height || 1080} Canvas • {Math.round(previewScale * 100)}% • {effectiveSchool.shortName}
           </div>
+
+          {photoFramingElementId && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setPhotoFramingElementId(null);
+              }}
+              className="absolute right-3 top-3 z-10 rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white shadow-md hover:bg-indigo-700"
+            >
+              Framing Photo (Drag / Pinch) • Done
+            </button>
+          )}
 
           <div
             style={{
-              width: 1080 * previewScale,
-              height: 1080 * previewScale,
+              width: (layout.width || 1080) * previewScale,
+              height: (layout.height || 1080) * previewScale,
             }}
             className="relative shrink-0 overflow-hidden rounded-lg shadow-2xl ring-1 ring-slate-900/10"
           >
-            {/* Logical 1080x1080 Stage */}
+            {/* Logical Canvas Stage */}
             <div
               style={{
-                width: 1080,
-                height: 1080,
+                width: layout.width || 1080,
+                height: layout.height || 1080,
                 transform: `scale(${previewScale})`,
                 transformOrigin: 'top left',
                 backgroundColor: layout.backgroundColor || '#1e3a8a',
@@ -2235,6 +2650,13 @@ export default function PosterStudioPage({
                     <div
                       key={el.id}
                       onPointerDown={(e) => startElementDrag(e, el, 'move')}
+                      onDoubleClick={(e) => {
+                        if (el.type === 'photo' || el.type === 'image') {
+                          e.stopPropagation();
+                          setSelectedElementId(el.id);
+                          setPhotoFramingElementId((prev) => (prev === el.id ? null : el.id));
+                        }
+                      }}
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedElementId(el.id);
@@ -2247,18 +2669,25 @@ export default function PosterStudioPage({
                         zIndex: el.zIndex ?? 1,
                         opacity: el.opacity ?? 1,
                         transform: el.rotation ? `rotate(${el.rotation}deg)` : undefined,
-                        cursor: el.locked ? 'default' : 'move',
+                        cursor:
+                          photoFramingElementId === el.id
+                            ? 'grab'
+                            : el.locked
+                              ? 'default'
+                              : 'move',
                       }}
                       className={`group absolute touch-none ${
-                        isSelected
-                          ? 'ring-4 ring-sky-400 ring-offset-2 ring-offset-transparent'
-                          : 'hover:ring-2 hover:ring-sky-300/70'
+                        photoFramingElementId === el.id
+                          ? 'ring-4 ring-indigo-500 ring-offset-2 ring-offset-transparent'
+                          : isSelected
+                            ? 'ring-4 ring-sky-400 ring-offset-2 ring-offset-transparent'
+                            : 'hover:ring-2 hover:ring-sky-300/70'
                       }`}
                     >
                       <LiveElementContent el={el} renderContext={renderContext} />
 
-                      {/* Resize Handles */}
-                      {isSelected && !el.locked && (
+                      {/* Resize Handles (hidden while framing photo inside box) */}
+                      {isSelected && !el.locked && photoFramingElementId !== el.id && (
                         <>
                           {(['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
                             <div
@@ -2284,6 +2713,20 @@ export default function PosterStudioPage({
                     </div>
                   );
                 })}
+
+              {/* Transient Snap Alignment Guides */}
+              {snapGuides.x !== null && (
+                <div
+                  style={{ left: snapGuides.x }}
+                  className="pointer-events-none absolute inset-y-0 z-50 w-0 border-l-2 border-dashed border-[#3b82f6]"
+                />
+              )}
+              {snapGuides.y !== null && (
+                <div
+                  style={{ top: snapGuides.y }}
+                  className="pointer-events-none absolute inset-x-0 z-50 h-0 border-t-2 border-dashed border-[#3b82f6]"
+                />
+              )}
             </div>
           </div>
           </div>
@@ -2315,6 +2758,7 @@ export default function PosterStudioPage({
               <PhotoAdjustControls
                 element={activePhotoElement}
                 onChange={(patch) => updateElement(activePhotoElement.id, patch)}
+                {...getPhotoControlProps(activePhotoElement)}
               />
             </div>
           )}
@@ -2577,35 +3021,89 @@ export default function PosterStudioPage({
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-semibold text-slate-600">Alignment</span>
-                      <div className="inline-flex rounded-lg border border-slate-200 p-0.5">
-                        {(
-                          [
-                            { id: 'left', icon: AlignLeft },
-                            { id: 'center', icon: AlignCenter },
-                            { id: 'right', icon: AlignRight },
-                          ] as const
-                        ).map((item) => {
-                          const Icon = item.icon;
-                          return (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-slate-600">
+                          Horizontal
+                        </span>
+                        <div className="inline-flex rounded-lg border border-slate-200 p-0.5">
+                          {(
+                            [
+                              { id: 'left', icon: AlignLeft },
+                              { id: 'center', icon: AlignCenter },
+                              { id: 'right', icon: AlignRight },
+                            ] as const
+                          ).map((item) => {
+                            const Icon = item.icon;
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                onClick={() =>
+                                  updateElement(selectedElement.id, { textAlign: item.id })
+                                }
+                                className={`rounded-md p-1.5 ${
+                                  (selectedElement.textAlign ?? 'center') === item.id
+                                    ? 'bg-indigo-600 text-white'
+                                    : 'text-slate-600 hover:bg-slate-100'
+                                }`}
+                              >
+                                <Icon className="h-3.5 w-3.5" />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-semibold text-slate-600">
+                          Vertical
+                        </span>
+                        <div className="inline-flex rounded-lg border border-slate-200 p-0.5 text-[10px] font-semibold">
+                          {(['top', 'middle', 'bottom'] as const).map((v) => (
                             <button
-                              key={item.id}
+                              key={v}
                               type="button"
                               onClick={() =>
-                                updateElement(selectedElement.id, { textAlign: item.id })
+                                updateElement(selectedElement.id, { verticalAlign: v })
                               }
-                              className={`rounded-md p-1.5 ${
-                                (selectedElement.textAlign ?? 'center') === item.id
+                              className={`rounded-md px-2 py-1 capitalize ${
+                                (selectedElement.verticalAlign ?? 'middle') === v
                                   ? 'bg-indigo-600 text-white'
                                   : 'text-slate-600 hover:bg-slate-100'
                               }`}
                             >
-                              <Icon className="h-3.5 w-3.5" />
+                              {v}
                             </button>
-                          );
-                        })}
+                          ))}
+                        </div>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const isCenterMiddle =
+                            (selectedElement.textAlign ?? 'center') === 'center' &&
+                            (selectedElement.verticalAlign ?? 'middle') === 'middle';
+                          updateElement(
+                            selectedElement.id,
+                            isCenterMiddle
+                              ? { textAlign: 'left', verticalAlign: 'top' }
+                              : { textAlign: 'center', verticalAlign: 'middle' }
+                          );
+                        }}
+                        className={`w-full rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                          (selectedElement.textAlign ?? 'center') === 'center' &&
+                          (selectedElement.verticalAlign ?? 'middle') === 'middle'
+                            ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
+                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        }`}
+                      >
+                        {(selectedElement.textAlign ?? 'center') === 'center' &&
+                        (selectedElement.verticalAlign ?? 'middle') === 'middle'
+                          ? 'Center & Middle: ON (Click to switch Top-Left)'
+                          : 'Center & Middle: OFF (Click to Center & Middle)'}
+                      </button>
                     </div>
                   </div>
                 )}
@@ -2615,6 +3113,7 @@ export default function PosterStudioPage({
                   <PhotoAdjustControls
                     element={selectedElement}
                     onChange={(patch) => updateElement(selectedElement.id, patch)}
+                    {...getPhotoControlProps(selectedElement)}
                   />
                 )}
 
@@ -2907,6 +3406,16 @@ export default function PosterStudioPage({
           </div>
         </div>
       )}
+
+      {batchModalOpen && (
+        <BatchUploadModal
+          layout={layout}
+          exportSize={exportSize}
+          mode={mode}
+          school={effectiveSchool}
+          onClose={() => setBatchModalOpen(false)}
+        />
+      )}
     </div>
   );
 }
@@ -2928,15 +3437,16 @@ function LiveElementContent({
     posterDate?: string;
   };
 }) {
+  const hideFrame = (el.type === 'photo' || el.type === 'image') && Boolean(el.hidePhotoFrame);
   const baseStyle = {
     width: '100%',
     height: '100%',
     borderRadius: el.borderRadius ?? 0,
-    backgroundColor: el.backgroundColor,
-    borderColor: el.borderColor,
-    borderWidth: el.borderWidth ?? 0,
-    borderStyle: el.borderWidth ? 'solid' : undefined,
-    boxShadow: el.shadow ? '0 10px 28px rgba(15, 23, 42, 0.28)' : undefined,
+    backgroundColor: hideFrame ? undefined : el.backgroundColor,
+    borderColor: hideFrame ? undefined : el.borderColor,
+    borderWidth: hideFrame ? 0 : (el.borderWidth ?? 0),
+    borderStyle: !hideFrame && el.borderWidth ? 'solid' : undefined,
+    boxShadow: !hideFrame && el.shadow ? '0 10px 28px rgba(15, 23, 42, 0.28)' : undefined,
     overflow: 'hidden',
   } as const;
 
@@ -3074,6 +3584,10 @@ function LiveElementContent({
             ? 500
             : 400;
 
+  const vAlign = el.verticalAlign ?? 'middle';
+  const justifyContent =
+    vAlign === 'top' ? 'flex-start' : vAlign === 'bottom' ? 'flex-end' : 'center';
+
   return (
     <div
       style={{
@@ -3088,7 +3602,7 @@ function LiveElementContent({
         textAlign: el.textAlign ?? 'center',
         display: 'flex',
         flexDirection: 'column',
-        justifyContent: el.type === 'badge' ? 'center' : 'flex-start',
+        justifyContent,
         whiteSpace: 'pre-wrap',
         wordBreak: 'break-word',
       }}
@@ -3101,9 +3615,23 @@ function LiveElementContent({
 function PhotoAdjustControls({
   element,
   onChange,
+  isFraming = false,
+  onToggleFraming,
+  hasPhoto = false,
+  hasOriginal = false,
+  bgRemoveProgress = null,
+  onRemoveBg,
+  onRestoreOriginal,
 }: {
   element: PosterElement;
   onChange: (patch: Partial<PosterElement>) => void;
+  isFraming?: boolean;
+  onToggleFraming?: () => void;
+  hasPhoto?: boolean;
+  hasOriginal?: boolean;
+  bgRemoveProgress?: number | null;
+  onRemoveBg?: () => void;
+  onRestoreOriginal?: () => void;
 }) {
   const zoom = element.photoZoom ?? 1;
   const offsetX = element.photoOffsetX ?? 50;
@@ -3125,6 +3653,69 @@ function PhotoAdjustControls({
           Reset
         </button>
       </div>
+
+      {onToggleFraming && (
+        <div className="flex gap-1.5">
+          <button
+            type="button"
+            onClick={onToggleFraming}
+            className={`flex-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
+              isFraming
+                ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
+                : 'border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50'
+            }`}
+          >
+            {isFraming ? 'Done Framing (Active)' : 'Adjust Photo Inside Frame'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onChange({ hidePhotoFrame: !element.hidePhotoFrame })}
+            className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
+              element.hidePhotoFrame
+                ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+            }`}
+            title="Hide photo frame background, border, and shadow"
+          >
+            {element.hidePhotoFrame ? 'Frame Hidden' : 'Hide Frame / Box'}
+          </button>
+        </div>
+      )}
+
+      {onRemoveBg && (
+        <div className="space-y-1.5">
+          <div className="flex gap-1.5">
+            <button
+              type="button"
+              disabled={!hasPhoto || bgRemoveProgress !== null}
+              onClick={onRemoveBg}
+              className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {bgRemoveProgress !== null
+                ? `Removing BG... ${bgRemoveProgress}%`
+                : 'Remove BG'}
+            </button>
+            {hasOriginal && onRestoreOriginal && (
+              <button
+                type="button"
+                disabled={bgRemoveProgress !== null}
+                onClick={onRestoreOriginal}
+                className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-100 disabled:opacity-50"
+              >
+                Restore Original
+              </button>
+            )}
+          </div>
+          {bgRemoveProgress !== null && (
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+              <div
+                style={{ width: `${bgRemoveProgress}%` }}
+                className="h-full bg-indigo-600 transition-all duration-150"
+              />
+            </div>
+          )}
+        </div>
+      )}
 
       <div>
         <div className="flex justify-between text-[11px] font-medium text-slate-600">

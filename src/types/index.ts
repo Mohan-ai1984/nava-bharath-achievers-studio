@@ -143,6 +143,7 @@ export interface PosterElement {
   fontWeight?: 'normal' | 'medium' | 'semibold' | 'bold' | 'extrabold';
   fontStyle?: 'normal' | 'italic';
   textAlign?: 'left' | 'center' | 'right';
+  verticalAlign?: 'top' | 'middle' | 'bottom';
   lineHeight?: number;
   letterSpacing?: number;
   color?: string;
@@ -152,6 +153,7 @@ export interface PosterElement {
   borderRadius?: number;
   imageUrl?: string;
   objectFit?: 'cover' | 'contain' | 'fill';
+  hidePhotoFrame?: boolean;
   photoZoom?: number;
   photoOffsetX?: number;
   photoOffsetY?: number;

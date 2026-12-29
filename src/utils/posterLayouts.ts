@@ -1438,6 +1438,135 @@ export function cloneLayout(layout: StudioPosterLayout): StudioPosterLayout {
           !el.text?.includes('{{schoolAddress}}') &&
           !el.text?.includes('{{schoolFooter}}')
       )
-      .map((el: PosterElement) => ({ ...el })),
+      .map((el: PosterElement) =>
+        el.type === 'text' || el.type === 'badge'
+          ? {
+              ...el,
+              textAlign: el.textAlign ?? 'center',
+              verticalAlign: el.verticalAlign ?? 'middle',
+            }
+          : { ...el }
+      ),
+  };
+}
+
+function isAspectLockedElement(el: PosterElement): boolean {
+  if (
+    el.type === 'photo' ||
+    el.type === 'crest' ||
+    el.type === 'image' ||
+    el.type === 'signature'
+  ) {
+    return true;
+  }
+  const minDim = Math.min(el.width, el.height);
+  return (
+    typeof el.borderRadius === 'number' &&
+    minDim > 0 &&
+    el.borderRadius >= minDim / 2 - 1
+  );
+}
+
+/**
+ * Pure helper that reflows a StudioPosterLayout to a target export size.
+ * Updates `width`, `height`, and `aspectRatio` from POSTER_EXPORT_SIZES[targetSize]
+ * and repositions/scales elements by vertical anchor zone (top, center, bottom)
+ * without distorting circular or portrait photo frames.
+ */
+export function reflowLayoutToSize(
+  layout: StudioPosterLayout,
+  targetSize: PosterExportSize
+): StudioPosterLayout {
+  const targetCfg =
+    POSTER_EXPORT_SIZES[targetSize] ?? POSTER_EXPORT_SIZES['1080x1080'];
+  const oldW = layout.width || 1080;
+  const oldH = layout.height || 1080;
+  const newW = targetCfg.width;
+  const newH = targetCfg.height;
+
+  if (oldW === newW && oldH === newH) {
+    return {
+      ...layout,
+      width: newW,
+      height: newH,
+      aspectRatio: targetCfg.aspectRatio,
+      elements: layout.elements.map((el) => ({ ...el })),
+    };
+  }
+
+  const scaleX = newW / oldW;
+  const scaleY = newH / oldH;
+  const uniformScale = Math.min(scaleX, scaleY);
+  const safePadY = Math.max(0, (newH - oldH * uniformScale) * 0.08);
+
+  const reflowedElements: PosterElement[] = layout.elements.map((el) => {
+    const oldCenterX = el.x + el.width / 2;
+    const oldCenterY = el.y + el.height / 2;
+    const normY = oldCenterY / oldH;
+    const isFullFrameShape =
+      el.type === 'shape' && el.width / oldW >= 0.7 && el.height / oldH >= 0.7;
+    const aspectLocked = !isFullFrameShape && isAspectLockedElement(el);
+
+    let newWidth: number;
+    let newHeight: number;
+    if (isFullFrameShape) {
+      newWidth = Math.max(16, Math.round(el.width * scaleX));
+      newHeight = Math.max(16, Math.round(el.height * scaleY));
+    } else if (aspectLocked) {
+      newWidth = Math.max(16, Math.round(el.width * uniformScale));
+      newHeight = Math.max(16, Math.round(el.height * uniformScale));
+    } else {
+      newWidth = Math.max(16, Math.round(el.width * scaleX));
+      newHeight = Math.max(12, Math.round(el.height * uniformScale));
+    }
+
+    const newCenterX = oldCenterX * scaleX;
+    const newX = Math.round(newCenterX - newWidth / 2);
+
+    let newY: number;
+    if (isFullFrameShape) {
+      const newCenterY = oldCenterY * scaleY;
+      newY = Math.round(newCenterY - newHeight / 2);
+    } else if (normY < 0.32) {
+      // Top anchor zone: preserve header grouping near top edge
+      newY = Math.round(el.y * uniformScale + safePadY);
+    } else if (normY > 0.68) {
+      // Bottom anchor zone: preserve footer grouping near bottom edge
+      const distFromBottom = oldH - (el.y + el.height);
+      newY = Math.round(newH - distFromBottom * uniformScale - safePadY - newHeight);
+    } else {
+      // Center anchor zone: preserve relative offset from vertical center
+      const offsetFromCenterY = oldCenterY - oldH / 2;
+      const newCenterY = newH / 2 + offsetFromCenterY * uniformScale;
+      newY = Math.round(newCenterY - newHeight / 2);
+    }
+
+    const nextEl: PosterElement = {
+      ...el,
+      x: newX,
+      y: newY,
+      width: newWidth,
+      height: newHeight,
+    };
+
+    if (typeof el.fontSize === 'number') {
+      nextEl.fontSize = Math.max(10, Math.round(el.fontSize * uniformScale));
+    }
+    if (typeof el.borderWidth === 'number' && el.borderWidth > 0) {
+      nextEl.borderWidth = Math.max(1, Math.round(el.borderWidth * uniformScale));
+    }
+    if (typeof el.borderRadius === 'number') {
+      nextEl.borderRadius = Math.round(el.borderRadius * uniformScale);
+    }
+
+    return nextEl;
+  });
+
+  return {
+    ...layout,
+    width: newW,
+    height: newH,
+    aspectRatio: targetCfg.aspectRatio,
+    elements: reflowedElements,
   };
 }
