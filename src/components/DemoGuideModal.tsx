@@ -148,23 +148,23 @@ export default function DemoGuideModal({ onClose, isOnSchoolSelector = false }: 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs dark:bg-black/75"
       role="dialog"
       aria-modal="true"
       aria-labelledby="demo-guide-title"
     >
-      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+      <div className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-zinc-800 dark:bg-zinc-900">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-6 py-4 dark:border-zinc-800 dark:bg-zinc-950/60">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-white">
               <HelpCircle className="h-5 w-5" />
             </div>
             <div>
-              <h2 id="demo-guide-title" className="text-lg font-bold text-slate-900">
+              <h2 id="demo-guide-title" className="text-lg font-bold text-slate-900 dark:text-zinc-100">
                 Staff Learning Guide — Quick Demo
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 Step {step.number} of {DEMO_STEPS.length} • Plain-English walkthrough
               </p>
             </div>
@@ -172,7 +172,7 @@ export default function DemoGuideModal({ onClose, isOnSchoolSelector = false }: 
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             aria-label="Close guide"
           >
             <X className="h-5 w-5" />
@@ -180,7 +180,7 @@ export default function DemoGuideModal({ onClose, isOnSchoolSelector = false }: 
         </div>
 
         {/* Clickable Step Pills (1-7) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-slate-200 bg-white px-6 py-3">
+        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-slate-200 bg-white px-6 py-3 dark:border-zinc-800 dark:bg-zinc-900">
           {DEMO_STEPS.map((item, idx) => {
             const active = idx === stepIndex;
             const completed = idx < stepIndex;
@@ -193,8 +193,8 @@ export default function DemoGuideModal({ onClose, isOnSchoolSelector = false }: 
                   active
                     ? 'bg-blue-700 text-white shadow-xs'
                     : completed
-                      ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-400 dark:hover:bg-emerald-900/60'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
                 }`}
               >
                 <span>{item.number}.</span>
@@ -213,25 +213,25 @@ export default function DemoGuideModal({ onClose, isOnSchoolSelector = false }: 
               <StepIcon className="h-7 w-7" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-bold uppercase tracking-wider text-blue-700">
+              <div className="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-400">
                 Step {step.number} of {DEMO_STEPS.length}
               </div>
-              <h3 className="mt-0.5 text-xl font-extrabold text-slate-900">{step.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{step.summary}</p>
+              <h3 className="mt-0.5 text-xl font-extrabold text-slate-900 dark:text-zinc-100">{step.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-zinc-400">{step.summary}</p>
             </div>
           </div>
 
-          <div className="mt-6 space-y-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+          <div className="mt-6 space-y-2.5 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-950/60">
             {step.bullets.map((bullet, i) => (
-              <div key={i} className="flex items-start gap-2.5 text-sm text-slate-700">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+              <div key={i} className="flex items-start gap-2.5 text-sm text-slate-700 dark:text-zinc-300">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                 <span>{bullet}</span>
               </div>
             ))}
           </div>
 
-          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs font-medium text-amber-900">
-            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+          <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs font-medium text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-300">
+            <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
             <span>
               <strong>Tip:</strong> {step.tip}
             </span>
@@ -239,13 +239,13 @@ export default function DemoGuideModal({ onClose, isOnSchoolSelector = false }: 
         </div>
 
         {/* Footer Navigation */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-6 py-4 dark:border-zinc-800 dark:bg-zinc-950/60">
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
               disabled={isFirst}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
             >
               <ChevronLeft className="h-4 w-4" />
               Previous
@@ -254,7 +254,7 @@ export default function DemoGuideModal({ onClose, isOnSchoolSelector = false }: 
               type="button"
               onClick={() => setStepIndex((i) => Math.min(DEMO_STEPS.length - 1, i + 1))}
               disabled={isLast}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
             >
               Next
               <ChevronRight className="h-4 w-4" />

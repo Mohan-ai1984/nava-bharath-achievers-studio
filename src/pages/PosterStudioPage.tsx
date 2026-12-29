@@ -1567,17 +1567,17 @@ export default function PosterStudioPage({
   return (
     <div className="flex flex-col gap-3 lg:h-[calc(100vh-5rem)]">
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm sm:gap-3 sm:px-4 sm:py-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:gap-3 sm:px-4 sm:py-3">
         <div className="flex flex-wrap items-center gap-3">
           {/* Mode Toggle */}
-          <div className="inline-flex rounded-xl bg-slate-100 p-1">
+          <div className="inline-flex rounded-xl bg-slate-100 p-1 dark:bg-zinc-800">
             <button
               type="button"
               onClick={() => setMode('achievement')}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 mode === 'achievement'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-indigo-700 shadow-sm dark:bg-zinc-950 dark:text-indigo-400'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100'
               }`}
             >
               <Trophy className="h-3.5 w-3.5" />
@@ -1588,8 +1588,8 @@ export default function PosterStudioPage({
               onClick={() => setMode('birthday')}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 mode === 'birthday'
-                  ? 'bg-white text-pink-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-pink-700 shadow-sm dark:bg-zinc-950 dark:text-pink-400'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100'
               }`}
             >
               <Cake className="h-3.5 w-3.5" />
@@ -1609,7 +1609,7 @@ export default function PosterStudioPage({
                   students
                 );
               }}
-              className="max-w-[260px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+              className="max-w-[260px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
               aria-label="Load Sample Achievement"
             >
               {achievements.length === 0 ? (
@@ -1630,7 +1630,7 @@ export default function PosterStudioPage({
                 setActiveStudentId(nextId);
                 syncSampleStudent(students.find((s) => s.id === nextId));
               }}
-              className="max-w-[260px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none"
+              className="max-w-[260px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
               aria-label="Load Sample Student"
             >
               {students.length === 0 ? (
@@ -1646,11 +1646,11 @@ export default function PosterStudioPage({
           )}
 
           {/* Add Elements */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:border-l sm:border-slate-200 sm:pl-3">
+          <div className="flex flex-wrap items-center gap-1.5 sm:border-l sm:border-slate-200 sm:pl-3 dark:sm:border-zinc-800">
             <button
               type="button"
               onClick={() => addElement('text')}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
             >
               <Plus className="h-3.5 w-3.5" />
               Text
@@ -1658,7 +1658,7 @@ export default function PosterStudioPage({
             <button
               type="button"
               onClick={() => addElement('badge')}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
             >
               <Sparkles className="h-3.5 w-3.5" />
               Badge
@@ -1667,7 +1667,7 @@ export default function PosterStudioPage({
               type="button"
               disabled={undoStack.length === 0}
               onClick={handleUndo}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
               title="Undo (Ctrl+Z)"
             >
               <Undo2 className="h-3.5 w-3.5" />
@@ -1677,7 +1677,7 @@ export default function PosterStudioPage({
               type="button"
               disabled={redoStack.length === 0}
               onClick={handleRedo}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
               title="Redo (Ctrl+Y)"
             >
               <Redo2 className="h-3.5 w-3.5" />
@@ -1694,7 +1694,7 @@ export default function PosterStudioPage({
                 setSelectedElementId(null);
                 showToast('Layout reset to default');
               }}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
               title="Reset layout"
             >
               <RotateCcw className="h-3.5 w-3.5" />
@@ -1713,7 +1713,7 @@ export default function PosterStudioPage({
               setLayout((prev) => reflowLayoutToSize(prev, nextSize));
               showToast(`Resized canvas to ${POSTER_EXPORT_SIZES[nextSize].label}`);
             }}
-            className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none"
+            className="rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
             aria-label="Export Size"
           >
             {Object.values(POSTER_EXPORT_SIZES).map((sz) => (
@@ -1736,7 +1736,7 @@ export default function PosterStudioPage({
             type="button"
             disabled={isExporting}
             onClick={() => void handleExportImage('jpeg')}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
           >
             <Download className="h-3.5 w-3.5" />
             JPG
@@ -1745,7 +1745,7 @@ export default function PosterStudioPage({
             type="button"
             disabled={isExporting}
             onClick={() => void handleExportPdf()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
           >
             <FileText className="h-3.5 w-3.5" />
             PDF
@@ -1763,7 +1763,7 @@ export default function PosterStudioPage({
             type="button"
             disabled={isExporting}
             onClick={() => setBatchModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm hover:bg-indigo-100 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 shadow-sm hover:bg-indigo-100 disabled:opacity-50 dark:border-indigo-500/40 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60"
           >
             <FileSpreadsheet className="h-3.5 w-3.5" />
             Import Excel / Batch
@@ -1772,7 +1772,7 @@ export default function PosterStudioPage({
       </div>
 
       {statusMessage && (
-        <div className="flex items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-medium text-indigo-800">
+        <div className="flex items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-xs font-medium text-indigo-800 dark:border-indigo-500/40 dark:bg-indigo-950/60 dark:text-indigo-200">
           <span>{statusMessage}</span>
           <button type="button" onClick={() => setStatusMessage(null)}>
             <X className="h-3.5 w-3.5" />
@@ -1783,15 +1783,15 @@ export default function PosterStudioPage({
       {/* Main 3-Column Studio */}
       <div className="grid flex-1 grid-cols-1 gap-3 lg:min-h-0 lg:grid-cols-[300px_1fr_300px]">
         {/* Left Sidebar: Details, Layouts, Background, Presets */}
-        <div className="order-2 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm lg:order-1 lg:min-h-0 lg:overflow-hidden">
-          <div className="grid grid-cols-4 border-b border-slate-200 bg-slate-50 p-1">
+        <div className="order-2 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900 lg:order-1 lg:min-h-0 lg:overflow-hidden">
+          <div className="grid grid-cols-4 border-b border-slate-200 bg-slate-50 p-1 dark:border-zinc-800 dark:bg-zinc-950/70">
             <button
               type="button"
               onClick={() => setLeftTab('details')}
               className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-semibold ${
                 leftTab === 'details'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-indigo-700 shadow-sm dark:bg-zinc-800 dark:text-indigo-400'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100'
               }`}
             >
               Details
@@ -1801,8 +1801,8 @@ export default function PosterStudioPage({
               onClick={() => setLeftTab('layouts')}
               className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-semibold ${
                 leftTab === 'layouts'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-indigo-700 shadow-sm dark:bg-zinc-800 dark:text-indigo-400'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100'
               }`}
             >
               <LayoutTemplate className="h-3 w-3" />
@@ -1813,8 +1813,8 @@ export default function PosterStudioPage({
               onClick={() => setLeftTab('background')}
               className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-semibold ${
                 leftTab === 'background'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-indigo-700 shadow-sm dark:bg-zinc-800 dark:text-indigo-400'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100'
               }`}
             >
               <ImageIcon className="h-3 w-3" />
@@ -1825,8 +1825,8 @@ export default function PosterStudioPage({
               onClick={() => setLeftTab('presets')}
               className={`flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-semibold ${
                 leftTab === 'presets'
-                  ? 'bg-white text-indigo-700 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white text-indigo-700 shadow-sm dark:bg-zinc-800 dark:text-indigo-400'
+                  : 'text-slate-600 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-100'
               }`}
             >
               <FolderOpen className="h-3 w-3" />
@@ -1837,21 +1837,21 @@ export default function PosterStudioPage({
           <div className="flex-1 space-y-4 overflow-y-auto p-3">
             {leftTab === 'details' && mode === 'achievement' && (
               <div className="space-y-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   Achievement Details &amp; Photos
                 </p>
 
                 <div>
-                  <label className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                  <label className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                     <span>Name</span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-zinc-400">
                       <input
                         type="checkbox"
                         checked={manualAch.showName}
                         onChange={(e) =>
                           setManualAch((prev) => ({ ...prev, showName: e.target.checked }))
                         }
-                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 dark:border-zinc-700"
                       />
                       Use in design
                     </span>
@@ -1863,21 +1863,21 @@ export default function PosterStudioPage({
                       setManualAch((prev) => ({ ...prev, studentNamesText: e.target.value }))
                     }
                     placeholder="Enter student name(s)"
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                   />
                 </div>
 
                 <div>
-                  <label className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                  <label className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                     <span>Class</span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-zinc-400">
                       <input
                         type="checkbox"
                         checked={manualAch.showClass}
                         onChange={(e) =>
                           setManualAch((prev) => ({ ...prev, showClass: e.target.checked }))
                         }
-                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 dark:border-zinc-700"
                       />
                       Use in design
                     </span>
@@ -1889,21 +1889,21 @@ export default function PosterStudioPage({
                       setManualAch((prev) => ({ ...prev, classSection: e.target.value }))
                     }
                     placeholder="Enter class & section"
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                   />
                 </div>
 
                 <div>
-                  <label className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                  <label className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                     <span>Achievement</span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-zinc-400">
                       <input
                         type="checkbox"
                         checked={manualAch.showTitle}
                         onChange={(e) =>
                           setManualAch((prev) => ({ ...prev, showTitle: e.target.checked }))
                         }
-                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 dark:border-zinc-700"
                       />
                       Use in design
                     </span>
@@ -1915,21 +1915,21 @@ export default function PosterStudioPage({
                       setManualAch((prev) => ({ ...prev, title: e.target.value }))
                     }
                     placeholder="e.g. Gold Medal / 1st Place"
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                   />
                 </div>
 
                 <div>
-                  <label className="flex items-center justify-between text-[11px] font-semibold text-slate-600">
+                  <label className="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                     <span>Event Name</span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-zinc-400">
                       <input
                         type="checkbox"
                         checked={manualAch.showEventName}
                         onChange={(e) =>
                           setManualAch((prev) => ({ ...prev, showEventName: e.target.checked }))
                         }
-                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                        className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600 dark:border-zinc-700"
                       />
                       Use in design
                     </span>
@@ -1941,14 +1941,14 @@ export default function PosterStudioPage({
                       setManualAch((prev) => ({ ...prev, eventName: e.target.value }))
                     }
                     placeholder="Enter event name"
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                   />
                 </div>
 
                 {/* Manual Photo Upload (Single or Multiple) */}
-                <div className="space-y-2 border-t border-slate-100 pt-3">
+                <div className="space-y-2 border-t border-slate-100 pt-3 dark:border-zinc-800">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-slate-600">
+                    <span className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                       Photos ({manualAch.photos.length})
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -2022,12 +2022,12 @@ export default function PosterStudioPage({
 
             {leftTab === 'details' && mode === 'birthday' && (
               <div className="space-y-3">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   Birthday Student Details &amp; Photo
                 </p>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">
+                  <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                     Student Name
                   </label>
                   <input
@@ -2036,12 +2036,12 @@ export default function PosterStudioPage({
                     onChange={(e) =>
                       setManualBday((prev) => ({ ...prev, name: e.target.value }))
                     }
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">
+                  <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                     Class &amp; Section
                   </label>
                   <input
@@ -2051,13 +2051,13 @@ export default function PosterStudioPage({
                       setManualBday((prev) => ({ ...prev, classSection: e.target.value }))
                     }
                     placeholder="e.g. Grade 9 - B"
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-600">
+                    <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                       Poster Date (DD.MM.YYYY)
                     </label>
                     <input
@@ -2066,11 +2066,11 @@ export default function PosterStudioPage({
                       onChange={(e) =>
                         setManualBday((prev) => ({ ...prev, posterDate: e.target.value }))
                       }
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-2 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-slate-200 px-2 py-1.5 text-xs focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-semibold text-slate-600">
+                    <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                       Date of Birth
                     </label>
                     <input
@@ -2079,13 +2079,13 @@ export default function PosterStudioPage({
                       onChange={(e) =>
                         setManualBday((prev) => ({ ...prev, dob: e.target.value }))
                       }
-                      className="mt-1 w-full rounded-xl border border-slate-200 px-2 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-slate-200 px-2 py-1.5 text-xs focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-600">
+                  <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                     Age (optional)
                   </label>
                   <input
@@ -2095,14 +2095,14 @@ export default function PosterStudioPage({
                       setManualBday((prev) => ({ ...prev, ageText: e.target.value }))
                     }
                     placeholder="e.g. 14"
-                    className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                   />
                 </div>
 
                 {/* Manual Birthday Photo Upload */}
-                <div className="space-y-2 border-t border-slate-100 pt-3">
+                <div className="space-y-2 border-t border-slate-100 pt-3 dark:border-zinc-800">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-slate-600">
+                    <span className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                       Student Photo
                     </span>
                     <div className="flex items-center gap-1.5">
@@ -2155,7 +2155,7 @@ export default function PosterStudioPage({
 
             {leftTab === 'layouts' && (
               <div className="space-y-2.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                   {mode === 'achievement' ? 'Achievement Templates (1080×1080)' : 'Birthday Templates (1080×1080)'}
                 </p>
                 {builtInLayouts.map((tpl) => {
@@ -2165,24 +2165,27 @@ export default function PosterStudioPage({
                       key={tpl.id}
                       type="button"
                       onClick={() => {
-                        setLayout(cloneLayout(tpl.layout));
+                        const cloned = cloneLayout(tpl.layout);
+                        setLayout(
+                          exportSize === '1080x1080' ? cloned : reflowLayoutToSize(cloned, exportSize)
+                        );
                         setActiveLayoutId(tpl.id);
                         setSelectedElementId(null);
                       }}
                       className={`w-full rounded-xl border p-3 text-left transition ${
                         isActive
-                          ? 'border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500'
-                          : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                          ? 'border-indigo-500 bg-indigo-50/70 ring-1 ring-indigo-500 dark:bg-indigo-950/50'
+                          : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950/60 dark:hover:border-zinc-700 dark:hover:bg-zinc-800/80'
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-slate-900">{tpl.name}</span>
+                        <span className="text-xs font-bold text-slate-900 dark:text-zinc-100">{tpl.name}</span>
                         <span
-                          className="h-3.5 w-3.5 rounded-full border border-white shadow-sm"
+                          className="h-3.5 w-3.5 rounded-full border border-white shadow-sm dark:border-zinc-700"
                           style={{ backgroundColor: tpl.accentPreview }}
                         />
                       </div>
-                      <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
+                      <p className="mt-1 text-[11px] leading-relaxed text-slate-500 dark:text-zinc-400">
                         {tpl.description}
                       </p>
                     </button>
@@ -2195,10 +2198,10 @@ export default function PosterStudioPage({
               <div className="space-y-4">
                 {/* Upload & Category Filter */}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-zinc-500">
                     Gallery
                   </span>
-                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100">
+                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:text-indigo-300 dark:hover:bg-indigo-900/60">
                     <Upload className="h-3 w-3" />
                     Upload
                     <input
@@ -2218,8 +2221,8 @@ export default function PosterStudioPage({
                       onClick={() => setBgCategoryFilter(cat)}
                       className={`rounded-lg px-2 py-1 text-[11px] font-medium ${
                         bgCategoryFilter === cat
-                          ? 'bg-slate-900 text-white'
-                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                          ? 'bg-slate-900 text-white dark:bg-indigo-600'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
                       }`}
                     >
                       {cat}
@@ -2242,7 +2245,7 @@ export default function PosterStudioPage({
                       className={`group relative overflow-hidden rounded-xl border text-left ${
                         layout.backgroundImageUrl === bg.dataUrl
                           ? 'border-indigo-500 ring-2 ring-indigo-500'
-                          : 'border-slate-200'
+                          : 'border-slate-200 dark:border-zinc-800'
                       }`}
                     >
                       <img
@@ -2250,7 +2253,7 @@ export default function PosterStudioPage({
                         alt={bg.name}
                         className="h-20 w-full object-cover transition group-hover:scale-105"
                       />
-                      <div className="truncate bg-white/95 px-2 py-1 text-[10px] font-semibold text-slate-700">
+                      <div className="truncate bg-white/95 px-2 py-1 text-[10px] font-semibold text-slate-700 dark:bg-zinc-900/95 dark:text-zinc-200">
                         {bg.name}
                       </div>
                     </button>
@@ -2263,16 +2266,16 @@ export default function PosterStudioPage({
                     onClick={() =>
                       setLayout((prev) => ({ ...prev, backgroundImageUrl: undefined }))
                     }
-                    className="w-full rounded-lg border border-slate-200 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                    className="w-full rounded-lg border border-slate-200 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
                   >
                     Remove Background Image
                   </button>
                 )}
 
                 {/* Solid & Gradient Color */}
-                <div className="space-y-2 border-t border-slate-100 pt-3">
+                <div className="space-y-2 border-t border-slate-100 pt-3 dark:border-zinc-800">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-slate-700">Solid Color</span>
+                    <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300">Solid Color</span>
                     <input
                       type="color"
                       value={layout.backgroundColor || '#1e3a8a'}
@@ -2283,25 +2286,25 @@ export default function PosterStudioPage({
                           backgroundGradient: undefined,
                         }))
                       }
-                      className="h-7 w-12 cursor-pointer rounded border border-slate-200"
+                      className="h-7 w-12 cursor-pointer rounded border border-slate-200 dark:border-zinc-700 dark:bg-zinc-800"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <span className="text-xs font-semibold text-slate-700">Gradient Fill</span>
+                    <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300">Gradient Fill</span>
                     <div className="flex items-center gap-2">
                       <input
                         type="color"
                         value={gradColor1}
                         onChange={(e) => applyGradient(e.target.value, gradColor2, gradAngle)}
-                        className="h-7 w-10 cursor-pointer rounded border border-slate-200"
+                        className="h-7 w-10 cursor-pointer rounded border border-slate-200 dark:border-zinc-700 dark:bg-zinc-800"
                         title="Gradient Start"
                       />
                       <input
                         type="color"
                         value={gradColor2}
                         onChange={(e) => applyGradient(gradColor1, e.target.value, gradAngle)}
-                        className="h-7 w-10 cursor-pointer rounded border border-slate-200"
+                        className="h-7 w-10 cursor-pointer rounded border border-slate-200 dark:border-zinc-700 dark:bg-zinc-800"
                         title="Gradient End"
                       />
                       <input
@@ -2312,18 +2315,18 @@ export default function PosterStudioPage({
                         onChange={(e) =>
                           applyGradient(gradColor1, gradColor2, Number(e.target.value) || 0)
                         }
-                        className="w-16 rounded-lg border border-slate-200 px-2 py-1 text-xs"
+                        className="w-16 rounded-lg border border-slate-200 px-2 py-1 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                         title="Angle"
                       />
-                      <span className="text-[11px] text-slate-400">deg</span>
+                      <span className="text-[11px] text-slate-400 dark:text-zinc-500">deg</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Sliders: Opacity, Blur, Overlay */}
-                <div className="space-y-3 border-t border-slate-100 pt-3">
+                <div className="space-y-3 border-t border-slate-100 pt-3 dark:border-zinc-800">
                   <div>
-                    <div className="flex justify-between text-xs font-medium text-slate-700">
+                    <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-zinc-300">
                       <span>Image Opacity</span>
                       <span>{Math.round((layout.backgroundImageOpacity ?? 1) * 100)}%</span>
                     </div>
@@ -2344,7 +2347,7 @@ export default function PosterStudioPage({
                   </div>
 
                   <div>
-                    <div className="flex justify-between text-xs font-medium text-slate-700">
+                    <div className="flex justify-between text-xs font-medium text-slate-700 dark:text-zinc-300">
                       <span>Background Blur</span>
                       <span>{layout.backgroundBlur ?? 0}px</span>
                     </div>
@@ -2365,7 +2368,7 @@ export default function PosterStudioPage({
                   </div>
 
                   <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-medium text-slate-700">
+                    <div className="flex items-center justify-between text-xs font-medium text-slate-700 dark:text-zinc-300">
                       <span>Color Overlay</span>
                       <div className="flex items-center gap-2">
                         <input
@@ -2377,7 +2380,7 @@ export default function PosterStudioPage({
                               backgroundOverlayColor: e.target.value,
                             }))
                           }
-                          className="h-6 w-8 cursor-pointer rounded border border-slate-200"
+                          className="h-6 w-8 cursor-pointer rounded border border-slate-200 dark:border-zinc-700 dark:bg-zinc-800"
                         />
                         <span>{Math.round((layout.backgroundOverlayOpacity ?? 0) * 100)}%</span>
                       </div>
@@ -2404,8 +2407,8 @@ export default function PosterStudioPage({
             {leftTab === 'presets' && (
               <div className="space-y-3">
                 {/* Save New Preset */}
-                <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
-                  <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 dark:border-zinc-800 dark:bg-zinc-950/70">
+                  <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                     Save Current Design
                   </label>
                   <div className="flex gap-1.5">
@@ -2414,7 +2417,7 @@ export default function PosterStudioPage({
                       value={newPresetName}
                       onChange={(e) => setNewPresetName(e.target.value)}
                       placeholder="e.g. NBNS Sports Gold"
-                      className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                      className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                     />
                     <button
                       type="button"
@@ -2432,12 +2435,12 @@ export default function PosterStudioPage({
                   <button
                     type="button"
                     onClick={handleExportPresetsJson}
-                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                   >
                     <Download className="h-3 w-3" />
                     Export JSON
                   </button>
-                  <label className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50">
+                  <label className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700">
                     <Upload className="h-3 w-3" />
                     Import JSON
                     <input
@@ -2459,8 +2462,8 @@ export default function PosterStudioPage({
                         key={preset.id}
                         className={`rounded-xl border p-2.5 transition ${
                           isActive
-                            ? 'border-indigo-500 bg-indigo-50/60'
-                            : 'border-slate-200 bg-white'
+                            ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/50'
+                            : 'border-slate-200 bg-white dark:border-zinc-800 dark:bg-zinc-950/60'
                         }`}
                       >
                         {editingPresetId === preset.id ? (
@@ -2564,9 +2567,9 @@ export default function PosterStudioPage({
           <div
             ref={canvasWrapperRef}
             onClick={() => setSelectedElementId(null)}
-            className="relative flex min-h-[300px] flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100/90 p-2.5 shadow-inner sm:min-h-[380px] sm:p-4"
+            className="relative flex min-h-[300px] flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100/90 p-2.5 shadow-inner dark:border-zinc-800 dark:bg-zinc-950/90 sm:min-h-[380px] sm:p-4"
           >
-          <div className="absolute left-3 top-3 z-10 rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-slate-600 shadow-sm backdrop-blur">
+          <div className="absolute left-3 top-3 z-10 rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-slate-600 shadow-sm backdrop-blur dark:bg-zinc-900/90 dark:text-zinc-300 dark:ring-1 dark:ring-zinc-700">
             {layout.width || 1080} × {layout.height || 1080} Canvas • {Math.round(previewScale * 100)}% • {effectiveSchool.shortName}
           </div>
 
@@ -2733,7 +2736,7 @@ export default function PosterStudioPage({
 
           {/* Mobile Photo Position & Zoom Controls directly below preview */}
           {activePhotoElement && (
-            <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:hidden">
+            <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 lg:hidden">
               {photoElements.length > 1 && (
                 <div className="mb-2 flex flex-wrap items-center gap-1.5">
                   {photoElements.map((el) => {
@@ -2746,7 +2749,7 @@ export default function PosterStudioPage({
                         className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
                           isActive
                             ? 'bg-indigo-600 text-white shadow-sm'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
                         }`}
                       >
                         {el.label}
@@ -2765,17 +2768,17 @@ export default function PosterStudioPage({
         </div>
 
         {/* Right Inspector: Element Properties & Layers */}
-        <div className="order-3 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm lg:min-h-0 lg:overflow-hidden">
-          <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3.5 py-2.5">
-            <span className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+        <div className="order-3 flex flex-col rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900 lg:min-h-0 lg:overflow-hidden">
+          <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3.5 py-2.5 dark:border-zinc-800 dark:bg-zinc-950/70">
+            <span className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-zinc-100">
               {selectedElement ? (
                 <>
-                  <Palette className="h-3.5 w-3.5 text-indigo-600" />
+                  <Palette className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
                   {selectedElement.label}
                 </>
               ) : (
                 <>
-                  <Layers className="h-3.5 w-3.5 text-indigo-600" />
+                  <Layers className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
                   Layers ({layout.elements.length})
                 </>
               )}
@@ -2784,7 +2787,7 @@ export default function PosterStudioPage({
               <button
                 type="button"
                 onClick={() => setSelectedElementId(null)}
-                className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                className="text-[11px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
               >
                 All Layers
               </button>
@@ -2794,7 +2797,7 @@ export default function PosterStudioPage({
           <div className="flex-1 space-y-4 overflow-y-auto p-3.5">
             {!selectedElement ? (
               <div className="space-y-1.5">
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                   Click any element on the canvas or select a layer below to move, resize, or restyle.
                 </p>
                 {[...layout.elements]
@@ -2812,13 +2815,13 @@ export default function PosterStudioPage({
                     <div
                       key={el.id}
                       onClick={() => setSelectedElementId(el.id)}
-                      className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 px-3 py-2 hover:border-indigo-300 hover:bg-indigo-50/40"
+                      className="flex cursor-pointer items-center justify-between rounded-xl border border-slate-200 px-3 py-2 hover:border-indigo-300 hover:bg-indigo-50/40 dark:border-zinc-800 dark:bg-zinc-950/50 dark:hover:border-indigo-500/50 dark:hover:bg-indigo-950/30"
                     >
                       <div className="min-w-0">
-                        <div className="truncate text-xs font-semibold text-slate-800">
+                        <div className="truncate text-xs font-semibold text-slate-800 dark:text-zinc-100">
                           {el.label}
                         </div>
-                        <div className="text-[10px] uppercase text-slate-400">{el.type}</div>
+                        <div className="text-[10px] uppercase text-slate-400 dark:text-zinc-500">{el.type}</div>
                       </div>
                       <div className="flex items-center gap-1">
                         <button
@@ -2827,13 +2830,13 @@ export default function PosterStudioPage({
                             e.stopPropagation();
                             updateElement(el.id, { visible: !el.visible });
                           }}
-                          className="rounded p-1 text-slate-500 hover:bg-slate-100"
+                          className="rounded p-1 text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
                           title={el.visible ? 'Hide' : 'Show'}
                         >
                           {el.visible ? (
                             <Eye className="h-3.5 w-3.5" />
                           ) : (
-                            <EyeOff className="h-3.5 w-3.5 text-slate-300" />
+                            <EyeOff className="h-3.5 w-3.5 text-slate-300 dark:text-zinc-600" />
                           )}
                         </button>
                         <button
@@ -2842,11 +2845,11 @@ export default function PosterStudioPage({
                             e.stopPropagation();
                             updateElement(el.id, { locked: !el.locked });
                           }}
-                          className="rounded p-1 text-slate-500 hover:bg-slate-100"
+                          className="rounded p-1 text-slate-500 hover:bg-slate-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
                           title={el.locked ? 'Unlock' : 'Lock'}
                         >
                           {el.locked ? (
-                            <Lock className="h-3.5 w-3.5 text-amber-600" />
+                            <Lock className="h-3.5 w-3.5 text-amber-500" />
                           ) : (
                             <Unlock className="h-3.5 w-3.5" />
                           )}
@@ -2917,7 +2920,7 @@ export default function PosterStudioPage({
                 {(selectedElement.type === 'text' || selectedElement.type === 'badge') && (
                   <div className="space-y-3">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-600">
+                      <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                         Text Content (auto-fits long names)
                       </label>
                       <textarea
@@ -2926,7 +2929,7 @@ export default function PosterStudioPage({
                         onChange={(e) =>
                           updateElement(selectedElement.id, { text: e.target.value })
                         }
-                        className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none"
+                        className="mt-1 w-full rounded-xl border border-slate-200 px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                       />
                       <div className="mt-1.5 flex flex-wrap gap-1">
                         {(mode === 'birthday'
@@ -2941,7 +2944,7 @@ export default function PosterStudioPage({
                                 text: `${selectedElement.text ?? ''}${selectedElement.text ? ' ' : ''}${t.token}`,
                               })
                             }
-                            className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-700"
+                            className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300"
                           >
                             +{t.label}
                           </button>
@@ -2951,13 +2954,13 @@ export default function PosterStudioPage({
 
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="text-[11px] font-semibold text-slate-600">Font</label>
+                        <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">Font</label>
                         <select
                           value={selectedElement.fontFamily ?? 'system-ui, sans-serif'}
                           onChange={(e) =>
                             updateElement(selectedElement.id, { fontFamily: e.target.value })
                           }
-                          className="mt-1 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs"
+                          className="mt-1 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                         >
                           {FONT_FAMILIES.map((f) => (
                             <option key={f.value} value={f.value}>
@@ -2967,7 +2970,7 @@ export default function PosterStudioPage({
                         </select>
                       </div>
                       <div>
-                        <label className="text-[11px] font-semibold text-slate-600">
+                        <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                           Max Size (px)
                         </label>
                         <input
@@ -2980,14 +2983,14 @@ export default function PosterStudioPage({
                               fontSize: Number(e.target.value) || 28,
                             })
                           }
-                          className="mt-1 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs"
+                          className="mt-1 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="text-[11px] font-semibold text-slate-600">Weight</label>
+                        <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">Weight</label>
                         <select
                           value={selectedElement.fontWeight ?? 'bold'}
                           onChange={(e) =>
@@ -2995,7 +2998,7 @@ export default function PosterStudioPage({
                               fontWeight: e.target.value as PosterElement['fontWeight'],
                             })
                           }
-                          className="mt-1 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs"
+                          className="mt-1 w-full rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                         >
                           <option value="normal">Normal</option>
                           <option value="medium">Medium</option>
@@ -3005,7 +3008,7 @@ export default function PosterStudioPage({
                         </select>
                       </div>
                       <div>
-                        <label className="text-[11px] font-semibold text-slate-600">
+                        <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                           Text Color
                         </label>
                         <div className="mt-1 flex items-center gap-2">
@@ -3015,7 +3018,7 @@ export default function PosterStudioPage({
                             onChange={(e) =>
                               updateElement(selectedElement.id, { color: e.target.value })
                             }
-                            className="h-8 w-full cursor-pointer rounded border border-slate-200"
+                            className="h-8 w-full cursor-pointer rounded border border-slate-200 dark:border-zinc-700 dark:bg-zinc-800"
                           />
                         </div>
                       </div>
@@ -3023,10 +3026,10 @@ export default function PosterStudioPage({
 
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-semibold text-slate-600">
+                        <span className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                           Horizontal
                         </span>
-                        <div className="inline-flex rounded-lg border border-slate-200 p-0.5">
+                        <div className="inline-flex rounded-lg border border-slate-200 p-0.5 dark:border-zinc-700 dark:bg-zinc-800">
                           {(
                             [
                               { id: 'left', icon: AlignLeft },
@@ -3045,7 +3048,7 @@ export default function PosterStudioPage({
                                 className={`rounded-md p-1.5 ${
                                   (selectedElement.textAlign ?? 'center') === item.id
                                     ? 'bg-indigo-600 text-white'
-                                    : 'text-slate-600 hover:bg-slate-100'
+                                    : 'text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-700'
                                 }`}
                               >
                                 <Icon className="h-3.5 w-3.5" />
@@ -3056,10 +3059,10 @@ export default function PosterStudioPage({
                       </div>
 
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-semibold text-slate-600">
+                        <span className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                           Vertical
                         </span>
-                        <div className="inline-flex rounded-lg border border-slate-200 p-0.5 text-[10px] font-semibold">
+                        <div className="inline-flex rounded-lg border border-slate-200 p-0.5 text-[10px] font-semibold dark:border-zinc-700 dark:bg-zinc-800">
                           {(['top', 'middle', 'bottom'] as const).map((v) => (
                             <button
                               key={v}
@@ -3070,7 +3073,7 @@ export default function PosterStudioPage({
                               className={`rounded-md px-2 py-1 capitalize ${
                                 (selectedElement.verticalAlign ?? 'middle') === v
                                   ? 'bg-indigo-600 text-white'
-                                  : 'text-slate-600 hover:bg-slate-100'
+                                  : 'text-slate-600 hover:bg-slate-100 dark:text-zinc-300 dark:hover:bg-zinc-700'
                               }`}
                             >
                               {v}
@@ -3095,8 +3098,8 @@ export default function PosterStudioPage({
                         className={`w-full rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
                           (selectedElement.textAlign ?? 'center') === 'center' &&
                           (selectedElement.verticalAlign ?? 'middle') === 'middle'
-                            ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'border-indigo-600 bg-indigo-50 text-indigo-700 dark:border-indigo-500/50 dark:bg-indigo-950/60 dark:text-indigo-300'
+                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700'
                         }`}
                       >
                         {(selectedElement.textAlign ?? 'center') === 'center' &&
@@ -3118,10 +3121,10 @@ export default function PosterStudioPage({
                 )}
 
                 {/* Box, Border & Opacity */}
-                <div className="space-y-3 border-t border-slate-100 pt-3">
+                <div className="space-y-3 border-t border-slate-100 pt-3 dark:border-zinc-800">
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-600">Fill Color</label>
+                      <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">Fill Color</label>
                       <div className="mt-1 flex items-center gap-1">
                         <input
                           type="color"
@@ -3133,7 +3136,7 @@ export default function PosterStudioPage({
                           onChange={(e) =>
                             updateElement(selectedElement.id, { backgroundColor: e.target.value })
                           }
-                          className="h-7 w-10 cursor-pointer rounded border border-slate-200"
+                          className="h-7 w-10 cursor-pointer rounded border border-slate-200 dark:border-zinc-700 dark:bg-zinc-800"
                         />
                         <button
                           type="button"
@@ -3143,8 +3146,8 @@ export default function PosterStudioPage({
                           className={`rounded-md border px-2 py-1 text-[10px] font-semibold transition ${
                             !selectedElement.backgroundColor ||
                             selectedElement.backgroundColor === 'transparent'
-                              ? 'border-blue-600 bg-blue-50 text-blue-700'
-                              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                              ? 'border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-500/50 dark:bg-blue-950/60 dark:text-blue-300'
+                              : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700'
                           }`}
                         >
                           Transparent
@@ -3152,7 +3155,7 @@ export default function PosterStudioPage({
                       </div>
                     </div>
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-600">
+                      <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                         Border Color
                       </label>
                       <input
@@ -3161,14 +3164,14 @@ export default function PosterStudioPage({
                         onChange={(e) =>
                           updateElement(selectedElement.id, { borderColor: e.target.value })
                         }
-                        className="mt-1 h-7 w-full cursor-pointer rounded border border-slate-200"
+                        className="mt-1 h-7 w-full cursor-pointer rounded border border-slate-200 dark:border-zinc-700 dark:bg-zinc-800"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-600">
+                      <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                         Radius ({selectedElement.borderRadius ?? 0}px)
                       </label>
                       <input
@@ -3185,7 +3188,7 @@ export default function PosterStudioPage({
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-semibold text-slate-600">
+                      <label className="text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                         Border ({selectedElement.borderWidth ?? 0}px)
                       </label>
                       <input
@@ -3204,7 +3207,7 @@ export default function PosterStudioPage({
                   </div>
 
                   <div>
-                    <div className="flex justify-between text-[11px] font-semibold text-slate-600">
+                    <div className="flex justify-between text-[11px] font-semibold text-slate-600 dark:text-zinc-300">
                       <span>Opacity</span>
                       <span>{Math.round((selectedElement.opacity ?? 1) * 100)}%</span>
                     </div>
@@ -3223,7 +3226,7 @@ export default function PosterStudioPage({
                 </div>
 
                 {/* Coordinates */}
-                <div className="grid grid-cols-4 gap-1.5 border-t border-slate-100 pt-3">
+                <div className="grid grid-cols-4 gap-1.5 border-t border-slate-100 pt-3 dark:border-zinc-800">
                   {(
                     [
                       { key: 'x', label: 'X' },
@@ -3233,7 +3236,7 @@ export default function PosterStudioPage({
                     ] as const
                   ).map((coord) => (
                     <div key={coord.key}>
-                      <label className="text-[10px] font-semibold text-slate-400">
+                      <label className="text-[10px] font-semibold text-slate-400 dark:text-zinc-500">
                         {coord.label}
                       </label>
                       <input
@@ -3244,7 +3247,7 @@ export default function PosterStudioPage({
                             [coord.key]: Number(e.target.value) || 0,
                           })
                         }
-                        className="w-full rounded border border-slate-200 px-1.5 py-1 text-[11px]"
+                        className="w-full rounded border border-slate-200 px-1.5 py-1 text-[11px] dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
                       />
                     </div>
                   ))}
@@ -3257,28 +3260,28 @@ export default function PosterStudioPage({
 
       {/* Bulk ZIP Export Modal */}
       {bulkModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-          <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm dark:bg-black/75">
+          <div className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-2xl dark:border dark:border-zinc-800 dark:bg-zinc-900">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-zinc-800">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="text-base font-bold text-slate-900 dark:text-zinc-100">
                   Bulk Export {mode === 'birthday' ? 'Birthday' : 'Achievement'} Posters (ZIP)
                 </h2>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-zinc-400">
                   Uses your current Studio layout at {POSTER_EXPORT_SIZES[exportSize].label}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setBulkModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-2 text-xs">
-              <span className="font-semibold text-slate-700">
+            <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50 px-5 py-2 text-xs dark:border-zinc-800 dark:bg-zinc-950/70">
+              <span className="font-semibold text-slate-700 dark:text-zinc-300">
                 {bulkSelectedIds.length} selected
               </span>
               <div className="flex gap-2">
@@ -3290,7 +3293,7 @@ export default function PosterStudioPage({
                         students.filter((s) => isBirthdayToday(s.dob)).map((s) => s.id)
                       )
                     }
-                    className="font-semibold text-pink-700 hover:underline"
+                    className="font-semibold text-pink-700 hover:underline dark:text-pink-400"
                   >
                     Today&apos;s Birthdays
                   </button>
@@ -3304,14 +3307,14 @@ export default function PosterStudioPage({
                         : achievements.map((a) => a.id)
                     )
                   }
-                  className="font-semibold text-indigo-600 hover:underline"
+                  className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                 >
                   Select All
                 </button>
                 <button
                   type="button"
                   onClick={() => setBulkSelectedIds([])}
-                  className="font-semibold text-slate-500 hover:underline"
+                  className="font-semibold text-slate-500 hover:underline dark:text-zinc-400"
                 >
                   Clear
                 </button>
@@ -3325,7 +3328,7 @@ export default function PosterStudioPage({
                     return (
                       <label
                         key={s.id}
-                        className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-3 py-2 hover:bg-slate-50"
+                        className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-3 py-2 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950/50 dark:hover:bg-zinc-800/70"
                       >
                         <input
                           type="checkbox"
@@ -3338,10 +3341,10 @@ export default function PosterStudioPage({
                           className="h-4 w-4 rounded accent-indigo-600"
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-xs font-semibold text-slate-900">
+                          <div className="truncate text-xs font-semibold text-slate-900 dark:text-zinc-100">
                             {s.name}
                           </div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[11px] text-slate-500 dark:text-zinc-400">
                             {s.className}-{s.section} • DOB {formatMonthDay(s.dob)}
                           </div>
                         </div>
@@ -3353,7 +3356,7 @@ export default function PosterStudioPage({
                     return (
                       <label
                         key={a.id}
-                        className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-3 py-2 hover:bg-slate-50"
+                        className="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-3 py-2 hover:bg-slate-50 dark:border-zinc-800 dark:bg-zinc-950/50 dark:hover:bg-zinc-800/70"
                       >
                         <input
                           type="checkbox"
@@ -3366,10 +3369,10 @@ export default function PosterStudioPage({
                           className="h-4 w-4 rounded accent-indigo-600"
                         />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-xs font-semibold text-slate-900">
+                          <div className="truncate text-xs font-semibold text-slate-900 dark:text-zinc-100">
                             {a.title}
                           </div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[11px] text-slate-500 dark:text-zinc-400">
                             {a.studentNames.join(', ')} • {a.level}
                           </div>
                         </div>
@@ -3378,8 +3381,8 @@ export default function PosterStudioPage({
                   })}
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3.5">
-              <div className="text-xs font-medium text-slate-600">
+            <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3.5 dark:border-zinc-800">
+              <div className="text-xs font-medium text-slate-600 dark:text-zinc-400">
                 {bulkProgress
                   ? `Rendering ${bulkProgress.done} / ${bulkProgress.total}...`
                   : 'Ready to generate ZIP'}
@@ -3388,7 +3391,7 @@ export default function PosterStudioPage({
                 <button
                   type="button"
                   onClick={() => setBulkModalOpen(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
                 >
                   Cancel
                 </button>
@@ -3638,9 +3641,9 @@ function PhotoAdjustControls({
   const offsetY = element.photoOffsetY ?? 50;
 
   return (
-    <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/80 p-2.5">
+    <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/80 p-2.5 dark:border-zinc-800 dark:bg-zinc-950/70">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-bold text-slate-700">
+        <span className="text-[11px] font-bold text-slate-700 dark:text-zinc-200">
           Photo Zoom &amp; Position
         </span>
         <button
@@ -3648,7 +3651,7 @@ function PhotoAdjustControls({
           onClick={() =>
             onChange({ photoZoom: 1, photoOffsetX: 50, photoOffsetY: 50 })
           }
-          className="text-[10px] font-semibold text-indigo-600 hover:underline"
+          className="text-[10px] font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
         >
           Reset
         </button>
@@ -3662,7 +3665,7 @@ function PhotoAdjustControls({
             className={`flex-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
               isFraming
                 ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm'
-                : 'border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50'
+                : 'border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50 dark:border-indigo-500/40 dark:bg-zinc-800 dark:text-indigo-300 dark:hover:bg-zinc-700'
             }`}
           >
             {isFraming ? 'Done Framing (Active)' : 'Adjust Photo Inside Frame'}
@@ -3673,7 +3676,7 @@ function PhotoAdjustControls({
             className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
               element.hidePhotoFrame
                 ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700'
             }`}
             title="Hide photo frame background, border, and shadow"
           >
@@ -3689,7 +3692,7 @@ function PhotoAdjustControls({
               type="button"
               disabled={!hasPhoto || bgRemoveProgress !== null}
               onClick={onRemoveBg}
-              className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
             >
               {bgRemoveProgress !== null
                 ? `Removing BG... ${bgRemoveProgress}%`
@@ -3700,14 +3703,14 @@ function PhotoAdjustControls({
                 type="button"
                 disabled={bgRemoveProgress !== null}
                 onClick={onRestoreOriginal}
-                className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-100 disabled:opacity-50"
+                className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 transition hover:bg-amber-100 disabled:opacity-50 dark:border-amber-500/40 dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60"
               >
                 Restore Original
               </button>
             )}
           </div>
           {bgRemoveProgress !== null && (
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-zinc-800">
               <div
                 style={{ width: `${bgRemoveProgress}%` }}
                 className="h-full bg-indigo-600 transition-all duration-150"
@@ -3718,7 +3721,7 @@ function PhotoAdjustControls({
       )}
 
       <div>
-        <div className="flex justify-between text-[11px] font-medium text-slate-600">
+        <div className="flex justify-between text-[11px] font-medium text-slate-600 dark:text-zinc-300">
           <span>Zoom</span>
           <span>{Math.round(zoom * 100)}%</span>
         </div>
@@ -3734,7 +3737,7 @@ function PhotoAdjustControls({
       </div>
 
       <div>
-        <div className="flex justify-between text-[11px] font-medium text-slate-600">
+        <div className="flex justify-between text-[11px] font-medium text-slate-600 dark:text-zinc-300">
           <span>Left ↔ Right</span>
           <span>{Math.round(offsetX)}%</span>
         </div>
@@ -3750,7 +3753,7 @@ function PhotoAdjustControls({
       </div>
 
       <div>
-        <div className="flex justify-between text-[11px] font-medium text-slate-600">
+        <div className="flex justify-between text-[11px] font-medium text-slate-600 dark:text-zinc-300">
           <span>Up ↕ Down</span>
           <span>{Math.round(offsetY)}%</span>
         </div>
