@@ -709,6 +709,29 @@ export default function PosterStudioPage({
     [layout.elements, selectedElementId]
   );
 
+  const photoElements = useMemo(
+    () =>
+      layout.elements.filter(
+        (el) => (el.type === 'photo' || el.type === 'image') && el.visible
+      ),
+    [layout.elements]
+  );
+
+  const activePhotoElement = useMemo(() => {
+    if (
+      selectedElement &&
+      (selectedElement.type === 'photo' || selectedElement.type === 'image')
+    ) {
+      return selectedElement;
+    }
+    return (
+      photoElements.find((el) => el.type === 'photo') ??
+      photoElements[0] ??
+      layout.elements.find((el) => el.type === 'photo') ??
+      null
+    );
+  }, [layout.elements, photoElements, selectedElement]);
+
   const updateElement = (id: string, patch: Partial<PosterElement>) => {
     setLayout((prev) => ({
       ...prev,
@@ -1584,10 +1607,12 @@ export default function PosterStudioPage({
                   {(() => {
                     const photoEl = layout.elements.find((e) => e.type === 'photo');
                     return photoEl ? (
-                      <PhotoAdjustControls
-                        element={photoEl}
-                        onChange={(patch) => updateElement(photoEl.id, patch)}
-                      />
+                      <div className="hidden lg:block">
+                        <PhotoAdjustControls
+                          element={photoEl}
+                          onChange={(patch) => updateElement(photoEl.id, patch)}
+                        />
+                      </div>
                     ) : null;
                   })()}
                 </div>
@@ -1714,10 +1739,12 @@ export default function PosterStudioPage({
                   {(() => {
                     const photoEl = layout.elements.find((e) => e.type === 'photo');
                     return photoEl ? (
-                      <PhotoAdjustControls
-                        element={photoEl}
-                        onChange={(patch) => updateElement(photoEl.id, patch)}
-                      />
+                      <div className="hidden lg:block">
+                        <PhotoAdjustControls
+                          element={photoEl}
+                          onChange={(patch) => updateElement(photoEl.id, patch)}
+                        />
+                      </div>
                     ) : null;
                   })()}
                 </div>
@@ -2130,12 +2157,13 @@ export default function PosterStudioPage({
           </div>
         </div>
 
-        {/* Center: Live Interactive 1080x1080 Canvas */}
-        <div
-          ref={canvasWrapperRef}
-          onClick={() => setSelectedElementId(null)}
-          className="order-1 relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100/90 p-2.5 shadow-inner sm:min-h-[380px] sm:p-4 lg:order-2"
-        >
+        {/* Center: Live Interactive 1080x1080 Canvas (+ Mobile Photo Controls below preview) */}
+        <div className="order-1 flex flex-col gap-3 lg:order-2 lg:min-h-0">
+          <div
+            ref={canvasWrapperRef}
+            onClick={() => setSelectedElementId(null)}
+            className="relative flex min-h-[300px] flex-1 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100/90 p-2.5 shadow-inner sm:min-h-[380px] sm:p-4"
+          >
           <div className="absolute left-3 top-3 z-10 rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-slate-600 shadow-sm backdrop-blur">
             1080 × 1080 Canvas • {Math.round(previewScale * 100)}% • {effectiveSchool.shortName}
           </div>
@@ -2258,6 +2286,38 @@ export default function PosterStudioPage({
                 })}
             </div>
           </div>
+          </div>
+
+          {/* Mobile Photo Position & Zoom Controls directly below preview */}
+          {activePhotoElement && (
+            <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm lg:hidden">
+              {photoElements.length > 1 && (
+                <div className="mb-2 flex flex-wrap items-center gap-1.5">
+                  {photoElements.map((el) => {
+                    const isActive = el.id === activePhotoElement.id;
+                    return (
+                      <button
+                        key={el.id}
+                        type="button"
+                        onClick={() => setSelectedElementId(el.id)}
+                        className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition ${
+                          isActive
+                            ? 'bg-indigo-600 text-white shadow-sm'
+                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                        }`}
+                      >
+                        {el.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              <PhotoAdjustControls
+                element={activePhotoElement}
+                onChange={(patch) => updateElement(activePhotoElement.id, patch)}
+              />
+            </div>
+          )}
         </div>
 
         {/* Right Inspector: Element Properties & Layers */}
@@ -3078,7 +3138,7 @@ function PhotoAdjustControls({
           step={0.05}
           value={zoom}
           onChange={(e) => onChange({ photoZoom: Number(e.target.value) })}
-          className="w-full accent-indigo-600"
+          className="h-6 w-full cursor-pointer accent-indigo-600"
         />
       </div>
 
@@ -3094,7 +3154,7 @@ function PhotoAdjustControls({
           step={1}
           value={offsetX}
           onChange={(e) => onChange({ photoOffsetX: Number(e.target.value) })}
-          className="w-full accent-indigo-600"
+          className="h-6 w-full cursor-pointer accent-indigo-600"
         />
       </div>
 
@@ -3110,7 +3170,7 @@ function PhotoAdjustControls({
           step={1}
           value={offsetY}
           onChange={(e) => onChange({ photoOffsetY: Number(e.target.value) })}
-          className="w-full accent-indigo-600"
+          className="h-6 w-full cursor-pointer accent-indigo-600"
         />
       </div>
     </div>
